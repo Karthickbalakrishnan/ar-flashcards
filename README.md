@@ -75,13 +75,13 @@ These cover the interaction metrics named in METHODOLOGY.md (rotations, time on 
 
 ## Performance notes
 
-The six models total about 69 MB (stomach 22 MB, lung 17 MB), so they load on demand. To shrink them for mobile data:
+The six models total about 3.3 MB (lung 1.3 MB is the largest). They were compressed from about 69 MB with the command below and still load on demand. To compress a new or replacement model the same way:
 
 ```bash
 npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024
 ```
 
-Re-check each model afterwards (and its hotspots) with the picker tool. The per-organ files `assets/targets/{heart,kidney,liver,lung,stomach}.mind` (about 28 MB) are not used by the app.
+The models now require the Draco and WebP glTF extensions (Draco decoder is self-hosted in `assets/draco/`). Re-check each model afterwards (and its hotspots) with the picker tool.
 
 ## Stack
 
