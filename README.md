@@ -1,4 +1,4 @@
-# OrganoAR — AR Anatomy Flashcards
+# OrganoAR - AR Anatomy Flashcards
 
 A mobile-first WebAR prototype for science education. Point a phone at a printed organ card and a 3D model appears over it.
 
