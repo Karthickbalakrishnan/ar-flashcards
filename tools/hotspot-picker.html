@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrganoAR hotspot picker</title>
+  <style>
+    html, body { margin: 0; height: 100%; font: 14px/1.4 system-ui, sans-serif; }
+    a-scene { position: fixed !important; inset: 0; }
+    #panel { position: fixed; z-index: 10; left: 8px; right: 8px; bottom: 8px; max-width: 520px; padding: 10px 12px;
+             background: #fffffff0; border: 1px solid #cbd5e1; border-radius: 12px; }
+    #panel select, #panel button { font: inherit; min-height: 36px; }
+    pre { margin: 8px 0 0; max-height: 28vh; overflow: auto; background: #0f172a; color: #bbf7d0; padding: 8px; border-radius: 8px; }
+  </style>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
+  <script src="../js/data.js"></script>
+  <script src="../js/fit.js"></script>
+</head>
+<body>
+  <!--
+    Developer tool. Serve the repo (python3 -m http.server) and open /tools/hotspot-picker.html
+    Drag = rotate, wheel = zoom, TAP/CLICK a point on the model = print its normalised coordinates,
+    ready to paste into a hotspot's `pos: [x, y, z]` in js/data.js. Uses the same fit as the app.
+  -->
+  <a-scene embedded vr-mode-ui="enabled: false" background="color: #dfe6ee" gltf-model="dracoDecoderPath: ../assets/draco/">
+    <a-camera position="0 0 2.2" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
+    <a-light type="ambient" intensity="1.8"></a-light>
+    <a-light type="directional" position="1 2 3" intensity="2"></a-light>
+    <a-entity id="pivot"><a-entity id="model"></a-entity></a-entity>
+  </a-scene>
+
+  <div id="panel">
+    <label>Organ <select id="organ"></select></label>
+    <button id="copy" type="button">Copy list</button>
+    <button id="clear" type="button">Clear</button>
+    <pre id="out">Tap the model to add points…</pre>
+  </div>
+
+  <script>
+    const D = window.ORGANOAR, LIMITS = { w: 0.95, h: 1.15, d: 0.9 };
+    const sel = document.getElementById('organ'), out = document.getElementById('out');
+    D.LIST.forEach(o => sel.add(new Option(o.name, o.key)));
+    let unit = 1, picks = [];
+
+    function load() {
+      const o = D.ORGANS[sel.value], m = document.getElementById('model');
+      picks = []; out.textContent = 'Tap the model to add points…';
+      m.removeAttribute('gltf-model');
+      document.getElementById('pivot').object3D.rotation.set(0, THREE.MathUtils.degToRad(o.yaw || 0), 0);
+      m.setAttribute('gltf-model', '.' + o.model);
+    }
+    document.getElementById('model').addEventListener('model-loaded', () => {
+      unit = OrganoFit.fit(document.getElementById('model').getObject3D('mesh'), LIMITS, D.ORGANS[sel.value].fit).unit;
+    });
+    sel.addEventListener('change', load);
+    window.addEventListener('load', () => document.querySelector('a-scene').addEventListener('loaded', load));
+
+    // rotate / zoom / pick
+    const pivot = () => document.getElementById('pivot').object3D;
+    let down = null, moved = 0;
+    addEventListener('pointerdown', e => { if (e.target.closest('#panel')) return; down = { x: e.clientX, y: e.clientY }; moved = 0; });
+    addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - down.x, dy = e.clientY - down.y; down = { x: e.clientX, y: e.clientY };
+      moved += Math.abs(dx) + Math.abs(dy); pivot().rotation.y += dx * 0.01; pivot().rotation.x += dy * 0.008; });
+    addEventListener('pointerup', e => { if (!down) return; down = null; if (moved < 8) pick(e); });
+    addEventListener('wheel', e => { const c = document.querySelector('a-camera').object3D.position; c.z = Math.min(5, Math.max(0.8, c.z * (e.deltaY < 0 ? 0.92 : 1.08))); }, { passive: true });
+
+    function pick(e) {
+      const scene = document.querySelector('a-scene'), mesh = document.getElementById('model').getObject3D('mesh');
+      if (!mesh) return;
+      const r = scene.canvas.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      const rc = new THREE.Raycaster(); rc.setFromCamera(ndc, scene.camera);
+      const hit = rc.intersectObject(mesh, true)[0]; if (!hit) return;
+      const local = pivot().worldToLocal(hit.point.clone()).divideScalar(unit).toArray().map(v => +v.toFixed(3));
+      picks.push(local);
+      out.textContent = picks.map((p, i) => `{ id: 'p${i + 1}', name: 'Name', pos: [${p.join(', ')}], note: '' },`).join('\n');
+    }
+    document.getElementById('copy').onclick = () => navigator.clipboard && navigator.clipboard.writeText(out.textContent);
+    document.getElementById('clear').onclick = () => { picks = []; out.textContent = 'Tap the model to add points…'; };
+  </script>
+</body>
+</html>

@@ -2,758 +2,140 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>OrganoAR — Precision Spatial Health Suite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>OrganoAR — AR Anatomy Flashcards</title>
+  <link rel="stylesheet" href="./css/styles.css">
 
-  <!-- WebAR Core Libraries -->
+  <!-- WebAR core (pinned versions) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
 
-  <style>
-    :root {
-      --sys-bg: #f8fafc;
-      --sys-surface: #ffffff;
-      --sys-border: #e2e8f0;
-      --sys-border-subtle: #f1f5f9;
-      --sys-primary: #0284c7;
-      --sys-primary-light: #e0f2fe;
-      --sys-danger: #e11d48;
-      --sys-danger-light: #ffe4e6;
-      --sys-warning: #d97706;
-      --sys-warning-light: #fef3c7;
-      --sys-success: #16a34a;
-      --sys-success-light: #dcfce7;
-      --sys-text: #0f172a;
-      --sys-subtext: #64748b;
-      --radius-sheet: 20px;
-      --radius-card: 16px;
-      --radius-pill: 9999px;
-      --shadow-sm: 0 2px 4px rgba(15, 23, 42, 0.04);
-      --shadow-md: 0 8px 16px -2px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 20px 25px -5px rgba(15, 23, 42, 0.1);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: transparent !important;
-      color: var(--sys-text);
-    }
-
-    a-scene, .a-canvas {
-      position: absolute !important;
-      inset: 0 !important;
-      z-index: 1 !important;
-      background-color: transparent !important;
-      background: transparent !important;
-    }
-
-    video {
-      position: absolute !important;
-      inset: 0 !important;
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover !important;
-      z-index: 0 !important;
-    }
-
-    /* Minimal Onboarding */
-    #welcomeGate {
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .welcome-card {
-      background: var(--sys-surface);
-      border: 1px solid var(--sys-border);
-      border-radius: 24px;
-      padding: 32px 28px;
-      width: 100%;
-      max-width: 380px;
-      text-align: center;
-      box-shadow: var(--shadow-lg);
-    }
-
-    .scholar-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      margin-bottom: 20px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--sys-border-subtle);
-    }
-
-    .scholar-name { font-size: 1rem; font-weight: 700; color: var(--sys-text); }
-    .scholar-title { font-size: 0.8125rem; color: var(--sys-primary); font-weight: 600; }
-    .scholar-org { font-size: 0.75rem; color: var(--sys-subtext); font-weight: 500; }
-
-    .welcome-title { font-size: 1.25rem; font-weight: 700; margin: 0 0 6px 0; color: var(--sys-text); }
-    .welcome-desc { font-size: 0.875rem; color: var(--sys-subtext); margin: 0 0 24px 0; line-height: 1.4; }
-
-    .sso-stack { display: flex; flex-direction: column; gap: 10px; }
-
-    .btn-sso {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--sys-surface);
-      border: 1px solid var(--sys-border);
-      border-radius: 12px;
-      color: var(--sys-text);
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* Top Navigation Bar */
-    #topNavbar {
-      position: fixed;
-      top: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 100;
-      display: none;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--sys-surface);
-      border: 1px solid var(--sys-border);
-      padding: 10px 16px;
-      border-radius: var(--radius-pill);
-      box-shadow: var(--shadow-md);
-      max-width: 440px;
-      margin: 0 auto;
-    }
-
-    .nav-back-btn {
-      background: var(--sys-primary-light);
-      border: none;
-      color: var(--sys-primary);
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .nav-title {
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--sys-text);
-    }
-
-    /* Floating Info Card */
-    #infoCard {
-      position: fixed;
-      bottom: 170px;
-      left: 16px;
-      right: 16px;
-      z-index: 100;
-      display: none;
-      max-width: 440px;
-      margin: 0 auto;
-      background: var(--sys-surface);
-      border: 1px solid var(--sys-border);
-      border-radius: var(--radius-card);
-      padding: 16px;
-      box-shadow: var(--shadow-md);
-    }
-
-    .info-card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--sys-border-subtle);
-    }
-
-    .health-score-pill {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-      background: var(--sys-primary-light);
-      color: var(--sys-primary);
-    }
-    .health-score-pill.is-critical { background: var(--sys-danger-light); color: var(--sys-danger); }
-
-    .phase-badge {
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: var(--radius-pill);
-    }
-    .phase-badge.is-early { background: var(--sys-success-light); color: var(--sys-success); }
-    .phase-badge.is-mid { background: var(--sys-warning-light); color: var(--sys-warning); }
-    .phase-badge.is-late { background: var(--sys-danger-light); color: var(--sys-danger); }
-
-    .node-focus-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--sys-primary);
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
-    }
-
-    .symptoms-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.8125rem;
-      color: var(--sys-text);
-      line-height: 1.5;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    /* Bottom Control Dock */
-    .sheet-overlay {
-      position: fixed;
-      bottom: 16px;
-      left: 16px;
-      right: 16px;
-      z-index: 100;
-      max-width: 440px;
-      margin: 0 auto;
-      display: none;
-    }
-
-    .sheet-card {
-      background: var(--sys-surface);
-      border: 1px solid var(--sys-border);
-      border-radius: var(--radius-sheet);
-      padding: 16px;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .substance-grid {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .substance-chip {
-      flex: 1;
-      padding: 8px 12px;
-      border: 1px solid var(--sys-border);
-      background: var(--sys-surface);
-      color: var(--sys-subtext);
-      font-size: 0.8125rem;
-      font-weight: 600;
-      border-radius: 10px;
-      cursor: pointer;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .substance-chip.is-active {
-      background: var(--sys-primary-light);
-      border-color: var(--sys-primary);
-      color: var(--sys-primary);
-    }
-
-    .slider-container { display: flex; flex-direction: column; gap: 4px; }
-    .slider-labels { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--sys-subtext); font-weight: 600; }
-
-    input[type=range] {
-      width: 100%;
-      height: 4px;
-      border-radius: 2px;
-      background: var(--sys-border);
-      accent-color: var(--sys-primary);
-      cursor: pointer;
-    }
-
-    .slider-ticks {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.6875rem;
-      color: var(--sys-subtext);
-      font-weight: 500;
-    }
-  </style>
-
-  <script>
-    // Explicit 1-to-1 Target Registry mapping Target Index directly to Organ Key
-    const TARGET_REGISTRY = {
-      0: "BRAIN",
-      1: "LUNGS",
-      2: "HEART",
-      3: "LIVER",
-      4: "KIDNEYS",
-      5: "STOMACH"
-    };
-
-    const ORGAN_DATA = {
-      BRAIN: {
-        name: "Brain",
-        substances: ["Alcohol", "Smoking", "Narcotics"],
-        phases: {
-          early: { years: "1-3", desc: ["Dopamine receptor downregulation", "Mild cognitive fatigue", "Anhedonia"] },
-          mid: { years: "3-10", desc: ["Cortical thinning & white matter loss", "Memory consolidation deficits"] },
-          late: { years: "10-20+", desc: ["Severe structural brain atrophy", "Ventricular enlargement risk"] }
-        }
-      },
-      LUNGS: {
-        name: "Lungs",
-        substances: ["Smoking", "Narcotics", "Alcohol"],
-        phases: {
-          early: { years: "1-3", desc: ["Cilia paralysis", "Smoker's cough", "Bronchial inflammation"] },
-          mid: { years: "3-10", desc: ["Alveolar wall breakdown", "Reduced vital gas capacity"] },
-          late: { years: "10-20+", desc: ["Established COPD", "Irreversible tissue scarring"] }
-        }
-      },
-      HEART: {
-        name: "Heart",
-        substances: ["Alcohol", "Smoking", "Narcotics"],
-        phases: {
-          early: { years: "1-3", desc: ["Vascular spasms", "Elevated resting heart rate", "Spike in blood pressure"] },
-          mid: { years: "3-10", desc: ["Atherosclerotic plaque buildup", "Myocardial wall stiffening"] },
-          late: { years: "10-20+", desc: ["Alcoholic cardiomyopathy", "Congestive heart failure risk"] }
-        }
-      },
-      LIVER: {
-        name: "Liver",
-        substances: ["Alcohol", "Narcotics", "Smoking"],
-        phases: {
-          early: { years: "1-3", desc: ["Hepatic steatosis (Fatty liver)", "Enzyme elevation (AST/ALT)"] },
-          mid: { years: "3-10", desc: ["Chronic alcoholic hepatitis", "Fibrotic scar deposits"] },
-          late: { years: "10-20+", desc: ["Nodular cirrhosis", "Portal hypertension & liver failure"] }
-        }
-      },
-      KIDNEYS: {
-        name: "Kidneys",
-        substances: ["Alcohol", "Narcotics", "Smoking"],
-        phases: {
-          early: { years: "1-3", desc: ["Glomerular filtration rate fluctuations", "Systemic dehydration strain"] },
-          mid: { years: "3-10", desc: ["Microvascular renal damage", "Proteinuria (protein leakage)"] },
-          late: { years: "10-20+", desc: ["Chronic Kidney Disease (CKD)", "Uremic toxin accumulation"] }
-        }
-      },
-      STOMACH: {
-        name: "Stomach",
-        substances: ["Alcohol", "Smoking", "Narcotics"],
-        phases: {
-          early: { years: "1-3", desc: ["Mucosal lining erosion", "Acid reflux episodes"] },
-          mid: { years: "3-10", desc: ["Chronic peptic ulceration", "Vitamin B12 malabsorption"] },
-          late: { years: "10-20+", desc: ["Atrophic gastritis", "Gastrointestinal hemorrhage risk"] }
-        }
-      }
-    };
-
-    AFRAME.registerComponent('organ-pivot-anchor', {
-      schema: { rotateSpeed: { type: 'number', default: 0.5 } },
-      init: function () {
-        this.lastX = 0;
-        this.lastY = 0;
-        this.initialPinchDistance = null;
-
-        this.el.setAttribute('position', '0 0.2 0');
-
-        this.el.addEventListener('model-loaded', () => {
-          const mesh = this.el.getObject3D('mesh');
-          if (mesh) {
-            const box = new THREE.Box3().setFromObject(mesh);
-            const center = box.getCenter(new THREE.Vector3());
-            mesh.position.sub(center);
-          }
-        });
-
-        window.addEventListener('touchstart', (e) => {
-          if (e.touches.length === 1) {
-            this.lastX = e.touches[0].clientX;
-            this.lastY = e.touches[0].clientY;
-          } else if (e.touches.length === 2) {
-            this.initialPinchDistance = this.getDistance(e.touches);
-          }
-        }, { passive: true });
-
-        window.addEventListener('touchmove', (e) => {
-          if (e.touches.length === 1) {
-            const deltaX = e.touches[0].clientX - this.lastX;
-            const rot = this.el.getAttribute('rotation');
-
-            this.el.setAttribute('rotation', {
-              x: rot.x,
-              y: rot.y + deltaX * this.data.rotateSpeed,
-              z: rot.z
-            });
-
-            this.lastX = e.touches[0].clientX;
-            this.lastY = e.touches[0].clientY;
-          } else if (e.touches.length === 2 && this.initialPinchDistance) {
-            const currentDistance = this.getDistance(e.touches);
-            const factor = currentDistance / this.initialPinchDistance;
-            const currentScale = this.el.getAttribute('scale').x;
-            
-            let newScale = Math.min(Math.max(currentScale * factor, 0.3), 1.8);
-            this.el.setAttribute('scale', `${newScale} ${newScale} ${newScale}`);
-            this.initialPinchDistance = currentDistance;
-          }
-        }, { passive: true });
-
-        window.addEventListener('touchend', () => {
-          this.initialPinchDistance = null;
-        });
-      },
-      getDistance: function (touches) {
-        const dx = touches[0].clientX - touches[1].clientX;
-        const dy = touches[0].clientY - touches[1].clientY;
-        return Math.sqrt(dx * dx + dy * dy);
-      }
-    });
-
-    AFRAME.registerComponent('interactive-node-dot', {
-      schema: { partName: { type: 'string', default: 'Anatomical Region' } },
-      init: function () {
-        this.el.addEventListener('click', () => {
-          const focusLabel = document.getElementById("nodeFocusLabel");
-          if (focusLabel) {
-            focusLabel.innerText = `Selected: ${this.data.partName}`;
-            focusLabel.style.display = "block";
-          }
-        });
-      }
-    });
-  </script>
+  <!-- App: content → fit helper → logic. Must load in <head> so components register before the scene parses. -->
+  <script src="./js/data.js"></script>
+  <script src="./js/fit.js"></script>
+  <script src="./js/app.js"></script>
 </head>
 <body>
 
-  <!-- Onboarding Screen -->
-  <div id="welcomeGate">
-    <div class="welcome-card">
-      <div class="scholar-meta">
-        <span class="scholar-name">Karthick B</span>
-        <span class="scholar-title">UX / HCI Research Scholar</span>
-        <span class="scholar-org">NITTTR Chennai</span>
+  <!-- ===== Welcome / permission gate ===== -->
+  <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-card">
+      <div class="brand" aria-hidden="true">🫀</div>
+      <h1 id="gateTitle">OrganoAR</h1>
+      <p class="tag">AR anatomy flashcards: explore how substances affect organs, then test your recall.</p>
+
+      <div class="scholar">
+        <b>Karthick B</b>
+        <span class="role">UX / HCI Research Scholar</span>
+        <span>NITTTR Chennai</span>
       </div>
 
-      <h1 class="welcome-title">OrganoAR Spatial Suite</h1>
-      <p class="welcome-desc">Point camera at organ cards to view targeted anatomical degradation models in real time.</p>
+      <ol class="steps">
+        <li>Open or print an organ card.</li>
+        <li>Tap <b>Start AR</b> and allow the camera.</li>
+        <li>Point at the card, then drag to rotate, pinch to zoom and tap the dots.</li>
+      </ol>
 
-      <div class="sso-stack">
-        <button class="btn-sso" onclick="startApp()">
-          Start AR Experience
-        </button>
+      <label class="consent">
+        <input type="checkbox" id="consent">
+        <span>Optional: record my taps and quiz results anonymously <b>on this device</b> to help the research study. Nothing is uploaded.</span>
+      </label>
+
+      <button id="startBtn" class="btn btn--primary" type="button">Start AR</button>
+      <p id="gateStatus" class="gate-status" role="status" aria-live="polite"></p>
+      <p id="cardsAvail" class="cards-avail"></p>
+      <div id="logTools" hidden>
+        <button id="exportBtn" class="linkbtn" type="button">Export session log (CSV)</button>
+        <button id="clearBtn" class="linkbtn" type="button">Clear</button>
       </div>
     </div>
   </div>
 
-  <!-- Navigation Bar -->
-  <nav id="topNavbar">
-    <button class="nav-back-btn" onclick="resetARView()">← Scan Card</button>
-    <span class="nav-title" id="navTitle">Organ Pathology</span>
-    <span style="width: 48px;"></span>
-  </nav>
+  <!-- ===== Scanning hint ===== -->
+  <div id="scanHint" class="ui scan-hint" role="status" aria-live="polite" hidden>
+    <span class="reticle" aria-hidden="true"></span>
+    <span>Point the camera at an organ card</span>
+  </div>
 
-  <!-- Floating Info Card -->
-  <aside id="infoCard">
-    <div class="info-card-header">
-      <span class="phase-badge" id="phaseBadge">Early Phase</span>
-      <span class="health-score-pill" id="healthScorePill">Health: 100%</span>
+  <!-- ===== Top bar ===== -->
+  <header id="topbar" class="ui topbar" hidden>
+    <div class="organ-id">
+      <b id="organName">Organ</b>
+      <span id="organSub"></span>
     </div>
-    <div class="node-focus-label" id="nodeFocusLabel" style="display: none;"></div>
-    <ul class="symptoms-list" id="symptomsList"></ul>
-  </aside>
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="modeExplore" type="button" aria-pressed="true">Explore</button>
+      <button id="modeRecall" type="button" aria-pressed="false">Recall</button>
+    </div>
+    <button id="resetViewBtn" class="icon-btn" type="button" aria-label="Reset view" title="Reset view">⟲</button>
+  </header>
 
-  <!-- Control Panel -->
-  <main class="sheet-overlay" id="sheetControls">
-    <section class="sheet-card">
-      <div class="substance-grid" id="substanceGrid"></div>
+  <!-- ===== Bottom dock ===== -->
+  <div id="dock" class="ui dock" hidden>
 
-      <div class="slider-container">
-        <div class="slider-labels">
-          <span>Exposure Timeline</span>
-          <span id="durationLabel">1 Year</span>
+    <aside id="infoCard" class="card info" aria-live="polite">
+      <div class="info-head">
+        <span id="phaseBadge" class="badge is-early">Early</span>
+        <span id="impactPill" class="pill is-low">Impact 5/100</span>
+        <span class="spacer"></span>
+        <button id="infoToggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="infoBody" aria-label="Hide details">▾</button>
+      </div>
+      <div id="infoBody" class="info-body scroll">
+        <div id="impactBar" class="bar" aria-hidden="true"><i></i></div>
+        <div id="hotspotBox" class="hotspot-box" hidden>
+          <header><strong id="hsName"></strong><button id="hsClose" type="button" aria-label="Close detail">✕</button></header>
+          <p id="hsNote"></p>
         </div>
-        <input type="range" id="exposureSlider" min="1" max="20" value="1">
-        <div class="slider-ticks">
-          <span>1 Yr</span>
-          <span>3 Yrs</span>
-          <span>10 Yrs</span>
-          <span>20+ Yrs</span>
-        </div>
+        <ul id="symptoms" class="symptoms"></ul>
+        <ul id="mechanisms" class="mech"></ul>
+        <p class="disclaimer">Illustrative teaching model, not medical advice or a prediction. The impact index is a simplified score, not a clinical measure.</p>
+      </div>
+    </aside>
+
+    <section id="explorePanel" class="card controls" aria-label="Exposure controls">
+      <div id="chips" class="chips" role="group" aria-label="Substances"></div>
+      <div class="slider">
+        <div class="slider-label"><label for="years">Exposure timeline</label><output id="yearsOut" for="years">1 year</output></div>
+        <input id="years" type="range" min="1" max="20" step="1" value="1" aria-valuetext="1 year">
+        <div class="ticks" aria-hidden="true"><span>1 yr</span><span>3 yrs</span><span>10 yrs</span><span>20+ yrs</span></div>
       </div>
     </section>
-  </main>
 
-  <!-- WebAR Scene Engine -->
-  <a-scene 
-    mindar-image="imageTargetSrc: ./assets/targets/organs.mind; autoStart: false; uiScanning: no;" 
-    embedded
-    color-space="sRGB" 
-    renderer="colorManagement: true; physicallyCorrectLights: true; alpha: true; transparent: true;" 
-    vr-mode-ui="enabled: false" 
-    device-orientation-permission-ui="enabled: false">
-    
-    <a-assets>
-      <a-asset-item id="brainModel" src="./assets/models/brain.glb"></a-asset-item>
-      <a-asset-item id="lungModel" src="./assets/models/lung.glb"></a-asset-item>
-      <a-asset-item id="heartModel" src="./assets/models/heart.glb"></a-asset-item>
-      <a-asset-item id="liverModel" src="./assets/models/liver.glb"></a-asset-item>
-      <a-asset-item id="kidneyModel" src="./assets/models/kidney.glb"></a-asset-item>
-      <a-asset-item id="stomachModel" src="./assets/models/stomach.glb"></a-asset-item>
-    </a-assets>
+    <section id="recallPanel" class="card recall" aria-label="Recall flashcard" aria-live="polite" hidden></section>
+  </div>
 
-    <a-camera position="0 0 0" look-controls="enabled: false">
-      <a-cursor raycaster="objects: .clickable-dot" cursor="rayOrigin: mouse"></a-cursor>
-    </a-camera>
+  <pre id="debug" class="debug" hidden></pre>
+
+  <!-- ===== WebAR scene ===== -->
+  <a-scene
+    mindar-image="imageTargetSrc: ./assets/targets/organs.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
+    gltf-model="dracoDecoderPath: ./assets/draco/"
+    color-space="sRGB"
+    renderer="colorManagement: true; physicallyCorrectLights: true; alpha: true;"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+    embedded>
+
+    <!-- Raycaster on the camera (MindAR-recommended) so hotspot dots are tappable; no on-screen cursor ring. -->
+    <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"
+              cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
 
     <a-light type="ambient" intensity="1.8"></a-light>
     <a-light type="directional" position="1 2 3" intensity="2.0"></a-light>
 
-    <!-- Target 0: Brain -->
-    <a-entity mindar-image-target="targetIndex: 0" id="target0">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="BRAIN" src="#brainModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Frontal Cortex" position="0 0.3 0.2" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- Target 1: Lungs -->
-    <a-entity mindar-image-target="targetIndex: 1" id="target1">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="LUNGS" src="#lungModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Bronchial Airways" position="-0.15 0.1 0.1" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- Target 2: Heart (Index 2 in targets file) -->
-    <a-entity mindar-image-target="targetIndex: 2" id="target2">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="HEART" src="#heartModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Left Ventricle" position="-0.1 -0.1 0.2" radius="0.04" color="#0284c7"></a-sphere>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Aortic Arch" position="0 0.25 0" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- Target 3: Liver -->
-    <a-entity mindar-image-target="targetIndex: 3" id="target3">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="LIVER" src="#liverModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Right Hepatic Lobe" position="0.2 0 0.1" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- Target 4: Kidneys -->
-    <a-entity mindar-image-target="targetIndex: 4" id="target4">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="KIDNEYS" src="#kidneyModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Renal Cortex" position="0.1 0.15 0.1" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
-    <!-- Target 5: Stomach -->
-    <a-entity mindar-image-target="targetIndex: 5" id="target5">
-      <a-entity organ-pivot-anchor>
-        <a-gltf-model class="ar-model" data-key="STOMACH" src="#stomachModel" scale="0.8 0.8 0.8"></a-gltf-model>
-        <a-sphere class="clickable-dot" interactive-node-dot="partName: Gastric Mucosa" position="0 0.1 0.15" radius="0.04" color="#0284c7"></a-sphere>
-      </a-entity>
-    </a-entity>
-
+    <!-- One entry per card image in assets/targets/organs.mind (index order = image order when compiled).
+         Models are fetched lazily on first detection, never at page load. -->
+    <a-entity id="target0" mindar-image-target="targetIndex: 0"><a-entity organ-pivot="organ: BRAIN"></a-entity></a-entity>
+    <a-entity id="target1" mindar-image-target="targetIndex: 1"><a-entity organ-pivot="organ: LUNGS"></a-entity></a-entity>
+    <a-entity id="target2" mindar-image-target="targetIndex: 2"><a-entity organ-pivot="organ: HEART"></a-entity></a-entity>
+    <a-entity id="target3" mindar-image-target="targetIndex: 3"><a-entity organ-pivot="organ: LIVER"></a-entity></a-entity>
+    <a-entity id="target4" mindar-image-target="targetIndex: 4"><a-entity organ-pivot="organ: KIDNEYS"></a-entity></a-entity>
+    <!-- STOMACH (index 5): organs.mind currently holds 5 images. Recompile it with a 6th (Stomach) card,
+         set MIND_TARGET_COUNT = 6 in js/data.js, then uncomment:
+    <a-entity id="target5" mindar-image-target="targetIndex: 5"><a-entity organ-pivot="organ: STOMACH"></a-entity></a-entity>
+    -->
   </a-scene>
 
-  <script>
-    const AppState = {
-      activeKey: "BRAIN",
-      activeSubstances: new Set(["Alcohol"]),
-      years: 1
-    };
-
-    function startApp() {
-      document.getElementById("welcomeGate").style.display = "none";
-      const sceneEl = document.querySelector("a-scene");
-      if (sceneEl.hasLoaded) {
-        initARSystem(sceneEl);
-      } else {
-        sceneEl.addEventListener("loaded", () => initARSystem(sceneEl));
-      }
-    }
-
-    function initARSystem(sceneEl) {
-      if (sceneEl.renderer) {
-        sceneEl.renderer.setClearColor(0x000000, 0);
-      }
-      const arSystem = sceneEl.systems["mindar-image-system"];
-      if (arSystem) {
-        arSystem.start();
-      } else {
-        setTimeout(() => {
-          const retrySystem = sceneEl.systems["mindar-image-system"];
-          if (retrySystem) retrySystem.start();
-        }, 1000);
-      }
-    }
-
-    function resetARView() {
-      document.getElementById("topNavbar").style.display = "none";
-      document.getElementById("infoCard").style.display = "none";
-      document.getElementById("sheetControls").style.display = "none";
-      document.getElementById("nodeFocusLabel").style.display = "none";
-    }
-
-    // Precise Target Identification by Registry Index
-    function onTargetFound(targetIndex) {
-      const organKey = TARGET_REGISTRY[targetIndex];
-      if (organKey) {
-        loadOrganAsset(organKey);
-      }
-    }
-
-    function loadOrganAsset(organKey) {
-      AppState.activeKey = organKey;
-      const organObj = ORGAN_DATA[organKey];
-      if (!organObj) return;
-
-      document.getElementById("navTitle").innerText = `${organObj.name} Pathology`;
-
-      const substanceGrid = document.getElementById("substanceGrid");
-      substanceGrid.innerHTML = "";
-      organObj.substances.forEach((sub) => {
-        const btn = document.createElement("button");
-        btn.className = `substance-chip ${AppState.activeSubstances.has(sub) ? 'is-active' : ''}`;
-        btn.dataset.substance = sub;
-        btn.innerText = sub === "Alcohol" ? `🍺 ${sub}` : sub === "Smoking" ? `🚬 ${sub}` : `💊 ${sub}`;
-        substanceGrid.appendChild(btn);
-      });
-
-      document.getElementById("topNavbar").style.display = "flex";
-      document.getElementById("infoCard").style.display = "block";
-      document.getElementById("sheetControls").style.display = "block";
-
-      updateUIAndShaders();
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const phaseBadge = document.getElementById("phaseBadge");
-      const healthScorePill = document.getElementById("healthScorePill");
-      const symptomsList = document.getElementById("symptomsList");
-      const durationLabel = document.getElementById("durationLabel");
-      const exposureSlider = document.getElementById("exposureSlider");
-      const substanceGrid = document.getElementById("substanceGrid");
-
-      const updateUIAndShaders = () => {
-        const organObj = ORGAN_DATA[AppState.activeKey];
-        if (!organObj) return;
-
-        let phaseKey = "early";
-        if (AppState.years >= 3 && AppState.years < 10) phaseKey = "mid";
-        else if (AppState.years >= 10) phaseKey = "late";
-
-        const phaseData = organObj.phases[phaseKey];
-
-        const activeCount = Math.max(1, AppState.activeSubstances.size);
-        const healthScore = Math.max(12, Math.round(100 - (AppState.years * activeCount * 3.8)));
-
-        phaseBadge.innerText = `${phaseKey === 'early' ? 'Early Phase (1–3 Yrs)' : phaseKey === 'mid' ? 'Mid Phase (3–10 Yrs)' : 'Late Phase (10–20+ Yrs)'}`;
-        phaseBadge.className = `phase-badge is-${phaseKey}`;
-        
-        healthScorePill.innerText = `Health: ${healthScore}%`;
-        if (healthScore < 50) {
-          healthScorePill.classList.add("is-critical");
-        } else {
-          healthScorePill.classList.remove("is-critical");
-        }
-
-        symptomsList.innerHTML = "";
-        phaseData.desc.forEach(symptom => {
-          const li = document.createElement("li");
-          li.innerText = symptom;
-          symptomsList.appendChild(li);
-        });
-
-        durationLabel.innerText = `${AppState.years} Year${AppState.years > 1 ? 's' : ''}`;
-
-        const yearRatio = AppState.years / 20.0;
-        document.querySelectorAll(".ar-model").forEach((modelEl) => {
-          if (modelEl.dataset.key !== AppState.activeKey) return;
-          
-          const mesh = modelEl.getObject3D('mesh');
-          if (!mesh) return;
-
-          let shrinkScale = 0.8 - (yearRatio * 0.15 * activeCount);
-          modelEl.setAttribute("scale", `${shrinkScale} ${shrinkScale} ${shrinkScale}`);
-
-          mesh.traverse((node) => {
-            if (node.isMesh && node.material) {
-              let color = new THREE.Color(0xffffff);
-              let roughness = 0.4;
-
-              if (phaseKey === "early") {
-                color.lerp(new THREE.Color(0x0284c7), yearRatio * 0.5 * activeCount);
-                roughness = 0.3;
-              } else if (phaseKey === "mid") {
-                color.lerp(new THREE.Color(0xd97706), yearRatio * 0.7 * activeCount);
-                roughness = 0.6;
-              } else {
-                color.lerp(new THREE.Color(0xe11d48), yearRatio * 0.9 * activeCount);
-                roughness = 0.9;
-              }
-              color.multiplyScalar(1.0 - (yearRatio * 0.3 * activeCount));
-
-              node.material.color = color;
-              node.material.roughness = roughness;
-              node.material.needsUpdate = true;
-            }
-          });
-        });
-      };
-
-      window.updateUIAndShaders = updateUIAndShaders;
-
-      // Event binding across target indices 0 to 5
-      for (let i = 0; i <= 5; i++) {
-        const targetNode = document.getElementById(`target${i}`);
-        if (targetNode) {
-          targetNode.addEventListener("targetFound", () => onTargetFound(i));
-          targetNode.addEventListener("targetLost", () => resetARView());
-        }
-      }
-
-      substanceGrid.addEventListener("click", (e) => {
-        const chip = e.target.closest(".substance-chip");
-        if (!chip) return;
-
-        const substance = chip.dataset.substance;
-        if (AppState.activeSubstances.has(substance)) {
-          if (AppState.activeSubstances.size > 1) {
-            AppState.activeSubstances.delete(substance);
-            chip.classList.remove("is-active");
-          }
-        } else {
-          AppState.activeSubstances.add(substance);
-          chip.classList.add("is-active");
-        }
-
-        updateUIAndShaders();
-      });
-
-      exposureSlider.addEventListener("input", (e) => {
-        AppState.years = parseInt(e.target.value, 10);
-        updateUIAndShaders();
-      });
-    });
-  </script>
 </body>
 </html>

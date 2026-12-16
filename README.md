@@ -1,95 +1,88 @@
-# Research Framing
+# OrganoAR — AR Anatomy Flashcards
 
-## Project Title
-Embodied Learning with AR and Interactive 3D Visualization for Science Education
+A mobile-first WebAR prototype for science education. Point a phone at a printed organ card and a 3D model appears over it.
 
-## Abstract
+- **Explore** — rotate and zoom the organ, tap the dots to learn about its parts, and use the substance and timeline controls to see how alcohol, smoking and narcotics affect it.
+- **Recall** — answer short flashcard questions about the organ you are looking at, reveal the answer, then rate yourself.
 
-This project investigates how immersive and embodied interfaces can support conceptual understanding in educational settings. By integrating augmented reality (AR), 3D visualization, and interactive flashcard-based review, the system explores how students engage with complex scientific content such as anatomy and molecular structure.
+Built for the research project *Embodied Learning with AR and Interactive 3D Visualization for Science Education* (see [RESEARCH.md](RESEARCH.md), [METHODOLOGY.md](METHODOLOGY.md) and `research/`).
 
-The prototype combines an AR interface for spatial exploration and a 3D educational flashcard system for concept understanding and recall. The work is situated within HCI and immersive learning research, with emphasis on embodied cognition, spatial reasoning, and multimodal educational design.
+> Teaching illustration only. The "impact index" is a simplified score, not a clinical measure or medical advice.
 
-The project addresses a practical and theoretical question: can immersive interfaces improve learning outcomes and engagement when compared to traditional static learning materials?
+## Run it
 
-## Research Questions
+The camera needs a secure context, so use `localhost` or HTTPS.
 
-1. How does an AR-based 3D educational interface influence conceptual understanding compared to static 2D explanations?
-2. To what extent do embodied interactions such as rotation, zoom, and spatial manipulation support learning and memory?
-3. Can interactive visualization improve learner engagement and reduce cognitive overload in scientific education?
-4. How do students perceive usability, presence, and educational value in a mobile-first immersive learning system?
+```bash
+python3 -m http.server 8000      # from the repo root
+# desktop: http://localhost:8000          phone: use the GitHub Pages URL (HTTPS)
+```
 
-## Hypotheses
+Append `?debug=1` to show a small HUD (active organ, visible cards, model load status). On GitHub Pages this repo deploys as-is (`.nojekyll` is present).
 
-### H1
-Students using interactive 3D and AR-based learning interfaces will demonstrate greater conceptual understanding than students using conventional 2D instructional materials alone.
+## Cards
 
-### H2
-Embodied interaction in AR will improve spatial reasoning and retention for complex scientific concepts, particularly those requiring structure-based understanding.
+`assets/targets/organs.mind` is a compiled MindAR image-target file. The image order used when it was compiled decides which index is which organ:
 
-### H3
-Combining visual 3D representations with retrieval-based flashcards will improve active recall and learning retention compared to passive viewing alone.
+| Index | Organ | Status |
+|------:|-------|--------|
+| 0 | Brain | active |
+| 1 | Lungs | active |
+| 2 | Heart | active |
+| 3 | Liver | active |
+| 4 | Kidneys | active |
+| 5 | Stomach | **not in `organs.mind`** (the file holds 5 images) |
 
-### H4
-A mobile-first immersive design will be perceived as usable and engaging by students, provided the interface reduces cognitive friction and prioritizes clarity.
+To enable the Stomach: recompile all six card images with the [MindAR compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile) (Stomach as image 6), replace `assets/targets/organs.mind`, set `MIND_TARGET_COUNT = 6` in `js/data.js`, and uncomment the `target5` entity in `index.html`. Confirm the mapping by scanning each card with `?debug=1`.
 
-## Theoretical Grounding
+## Project layout
 
-This project is informed by core ideas from HCI and learning science:
+```
+index.html                 page + A-Frame scene (one target entity per card)
+css/styles.css             design tokens and components
+js/data.js                 ALL content: organs, phases, hotspots, flashcards, card→index map
+js/fit.js                  auto-fits any GLB to the card (models ship at very different sizes)
+js/app.js                  components, gestures, Explore/Recall UI, opt-in research log
+assets/models/*.glb        organ models (loaded lazily, only when a card is first seen)
+assets/draco/              Draco decoder, self-hosted (liver.glb is Draco-compressed)
+assets/targets/            MindAR target files
+tools/hotspot-picker.html  tap a model to read hotspot coordinates for js/data.js
+ar-stem-flashcards.jsx     reference React/Three.js molecule viewer (not used by index.html)
+research/, *.md            study design, hypotheses, literature review, protocols
+docs/RCTFR-review.md       code review: findings, changes, verification, open actions
+```
 
-- Embodied cognition: learning is supported when learners interact with representations physically and spatially
-- Multimedia learning theory: combining visuals, explanations, and interaction can support understanding
-- Spatial cognition: 3D representations may aid reasoning for complex objects and systems
-- Active recall: practice-based review strengthens memory and transfer
-- Presence and immersion: digital embodiment may increase engagement and perceived comprehension
+## Editing content
 
-## Why This Project Is Relevant
+Everything a subject-matter reviewer needs is in `js/data.js`: phase text, per-substance mechanisms, hotspot notes and the flashcard questions. Hotspot positions are normalised to the model's bounding box, so they stay correct if the fit changes. To add or move one, open `tools/hotspot-picker.html` (served over HTTP), pick the organ, tap the surface and paste the printed `pos`.
 
-Many educational tools still rely on static visuals and linear explanations, which may fail to represent:
-- complex spatial relationships
-- dynamic biological changes
-- progressive cause-and-effect pathways
-- interactive conceptual reasoning
+## Research log (opt-in)
 
-This project responds to that limitation by designing a learning environment where students can:
-- manipulate visual scientific structures
-- inspect them from multiple angles
-- connect representations to conceptual explanations
-- test recall through flashcard-style review
+On the start screen a participant can tick *record my taps and quiz results anonymously on this device*. Events are stored in the browser's `localStorage` only and exported as CSV with the link on the start screen. Nothing is uploaded.
 
-## Novelty
+| Event | Detail |
+|-------|--------|
+| `session_start`, `target_found`, `target_lost` | organ |
+| `model_loading` / `model_ready` / `model_error` | load time (ms) |
+| `rotate` / `pinch_zoom` | degrees / scale |
+| `hotspot_tap` | hotspot id |
+| `substance`, `timeline`, `mode`, `reset_view` | selection / years / mode |
+| `card_reveal` | card index, reveal latency (ms) |
+| `card_rating` | card index, recalled yes/no |
+| `deck_done` | recalled / total |
 
-The project contributes to HCI and educational technology by combining:
-- AR-based visualization
-- educational flashcard review
-- scientific concept explanation
-- mobile-first interaction design
-- embodied learning approach
+These cover the interaction metrics named in METHODOLOGY.md (rotations, time on task, reveal-to-answer latency).
 
-The novelty is not only the technical integration but also the educational framing: the system is designed as an experimental prototype for studying how immersive interfaces affect learning and understanding.
+## Performance notes
 
-## Potential Contributions
+The six models total about 69 MB (stomach 22 MB, lung 17 MB), so they load on demand. To shrink them for mobile data:
 
-This work could contribute to:
-- educational XR design
-- multimodal STEM learning
-- design research in immersive interfaces
-- embodied cognition in digital learning
-- mobile learning systems for science education
+```bash
+npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024
+```
 
-## Related Research Themes
+Re-check each model afterwards (and its hotspots) with the picker tool. The per-organ files `assets/targets/{heart,kidney,liver,lung,stomach}.mind` (about 28 MB) are not used by the app.
 
-This project is relevant to research on:
-- immersive learning environments
-- AR for education
-- 3D visualization in STEM
-- cognitive load in digital learning
-- interactive educational systems
-- embodied interaction and spatial reasoning
+## Stack
 
-## Expected Outcome
-
-The project aims to show that immersive learning experiences can support learning better than passive static formats when designed thoughtfully and evaluated with human participants.
-
-## Positioning Statement
-
-This project is best framed as an HCI and immersive learning prototype that investigates educational interaction design, embodied cognition, and learning outcomes in mobile spatial interfaces.
+A-Frame 1.4.2 · MindAR 1.2.2 (image tracking) · three.js (via A-Frame). No build step.
