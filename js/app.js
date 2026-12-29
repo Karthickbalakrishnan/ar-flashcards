@@ -17,6 +17,7 @@
   const FIT_LIMITS = { w: 0.95, h: 1.15, d: 0.9 };   // card is 1 × 1.25 units
   const LOG_KEY = 'organoar.log.v1';
   const LOST_GRACE_MS = 900;      // ignore shorter tracking drop-outs
+  const FIND_PER_ROUND = 5;       // each quiz round asks for this many parts, picked at random
   const SCAN_TIP_MS = 10000;
   const REDUCED_MOTION = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -34,6 +35,7 @@
     return n;
   }
   const button = (text, cls, onclick) => el('button', { type: 'button', className: cls, textContent: text, onclick: onclick });
+  const roundSize = (o) => Math.min(FIND_PER_ROUND, o.hotspots.length) + o.cards.length;
   function shuffled(list) {
     const a = list.slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
@@ -217,7 +219,7 @@
       const a = this.area();
       const pxPerUnit = innerHeight / (2 * this.D * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
       const w = a.x1 - a.x0, h = a.y1 - a.y0;
-      this.group.scale.setScalar(Math.max(1, Math.min(h * 0.84 / FIT_LIMITS.h, w * 0.72 / FIT_LIMITS.w) / pxPerUnit));
+      this.group.scale.setScalar(Math.max(1, Math.min(h * 0.84 / FIT_LIMITS.h, w * (w < 600 ? 0.64 : 0.72) / FIT_LIMITS.w) / pxPerUnit));
       this.group.position.set(((a.x0 + a.x1) / 2 - innerWidth / 2) / pxPerUnit, (innerHeight / 2 - (a.y0 + a.y1) / 2) / pxPerUnit, -this.D);
     }
   };
@@ -280,15 +282,25 @@
         i.x = (p.x + 1) / 2 * innerWidth; i.y = (1 - p.y) / 2 * innerHeight;
         i.side = i.x < cx ? 'l' : 'r';
       });
+      // Tags line up in a column on each side of the organ, like the printed cards.
+      const GAP = 37, colL = Math.max(a.x0 + 8, cx - 300), colR = Math.min(a.x1 - 8, cx + 300);
       this.items.slice().sort((p, q) => p.y - q.y).forEach((i) => {
-        const reach = Math.min(70, (a.x1 - a.x0) * 0.14);
-        const tx = clamp(i.side === 'l' ? i.x - reach - i.w : i.x + reach, a.x0 + 8, Math.max(a.x0 + 8, a.x1 - 8 - i.w));
-        // No room beside the pin (screen edge): put the tag above it instead of on top of it.
-        const covers = tx < i.x + 18 && tx + i.w > i.x - 18;
-        let ty = covers ? i.y - 40 : i.y; const col = used[i.side];
-        if (col.length) ty = Math.max(ty, col[col.length - 1] + 40);
-        ty = clamp(ty, a.y0 + 22, Math.max(a.y0 + 22, a.y1 - 22));
-        col.push(ty);
+        i.tx = i.side === 'l' ? colL : colR - i.w;
+        // Pin under its own tag (zoomed in, or near the edge): put the tag above it.
+        i.covers = i.tx < i.x + 18 && i.tx + i.w > i.x - 18;
+        i.ty = i.covers ? i.y - 40 : i.y;
+        const col = used[i.side];
+        if (col.length) i.ty = Math.max(i.ty, col[col.length - 1].ty + GAP);
+        i.ty = Math.max(i.ty, a.y0 + 22);
+        col.push(i);
+      });
+      // Tags pushed past the bottom move back up as a stack.
+      [used.l, used.r].forEach((col) => {
+        let max = a.y1 - 22;
+        for (let k = col.length - 1; k >= 0; k--) { col[k].ty = Math.min(col[k].ty, max); max = col[k].ty - GAP; }
+      });
+      this.items.forEach((i) => {
+        const tx = i.tx, ty = i.ty, covers = i.covers;
         i.pin.style.transform = 'translate(' + i.x + 'px,' + i.y + 'px)';
         i.tag.style.transform = 'translate(' + tx + 'px,' + (ty - 17) + 'px)';
         i.line.setAttribute('x1', i.x); i.line.setAttribute('y1', i.y);
@@ -382,8 +394,9 @@
     render() {
       const o = activeOrgan(), box = $('partsPanel');
       const focused = document.activeElement && document.activeElement.dataset.part;
+      const old = box.querySelector('.chips'), scrolled = old ? old.scrollLeft : 0;
       box.textContent = '';
-      const chips = el('div', { className: 'chips' });
+      const chips = el('div', { className: 'chips chips--scroll' });
       o.hotspots.forEach((h) => {
         const b = button(h.name, 'chip', () => Parts.select(h.id));
         b.dataset.part = h.id;
@@ -397,7 +410,10 @@
         : ['Choose a part to see what it does. Drag the organ to turn it, pinch to zoom.']);
       out.setAttribute('aria-live', 'polite');
       box.appendChild(out);
-      if (focused) { const b = box.querySelector('[data-part="' + focused + '"]'); if (b) b.focus(); }
+      chips.scrollLeft = scrolled;
+      const chosen = chips.querySelector('[aria-pressed="true"]');
+      if (chosen) chips.scrollLeft = chosen.offsetLeft - (chips.clientWidth - chosen.offsetWidth) / 2;
+      if (focused) { const b = box.querySelector('[data-part="' + focused + '"]'); if (b) b.focus({ preventScroll: true }); }
     }
   };
 
@@ -431,7 +447,7 @@
     state() { return App.quiz[App.active] || this.start(); },
     allItems() {
       const o = activeOrgan();
-      return shuffled(o.hotspots.map((h) => ({ type: 'find', id: h.id, text: h.name })))
+      return shuffled(o.hotspots.map((h) => ({ type: 'find', id: h.id, text: h.name }))).slice(0, FIND_PER_ROUND)
         .concat(o.cards.map((c, i) => ({ type: 'recall', card: i, q: c.q, a: c.a, text: c.q })));
     },
     start(items) {
@@ -502,7 +518,7 @@
       if (!s.logged) {
         s.logged = true;
         Log.add('deck_done', o.key, { recalled: got, total: total });
-        if (total === o.hotspots.length + o.cards.length) s.best = Math.max(s.best || 0, got);   // full rounds only
+        if (total === roundSize(o)) s.best = Math.max(s.best || 0, got);   // full rounds only
       }
       box.appendChild(el('p', { className: 'quiz-q', textContent: got + ' of ' + total + ' right' }));
       if (s.missed.length) {
@@ -700,7 +716,7 @@
   function renderDeck() {
     const deck = $('deck'); deck.textContent = '';
     D.LIST.forEach((o) => {
-      const s = App.quiz[o.key], total = o.hotspots.length + o.cards.length;
+      const s = App.quiz[o.key], total = roundSize(o);
       const b = el('button', { type: 'button', className: 'organ-card', onclick: () => { leaveHome(); openOrgan(o.key, false); $('organName').focus(); } }, [
         el('img', { src: o.thumb, alt: '', width: 240, height: 240 }),
         el('b', { textContent: o.name }),

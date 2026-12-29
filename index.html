@@ -9,7 +9,7 @@
   <meta name="author" content="Karthick B">
   <meta name="copyright" content="© 2026 Karthick B. Educational use only.">
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/styles.css?v=3">
+  <link rel="stylesheet" href="./css/styles.css?v=4">
 
   <!-- WebAR core (pinned versions) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
@@ -17,11 +17,11 @@
 
   <!-- Raise every ?v= number in this file when you publish, so browsers never mix old and new files. -->
   <!-- App: content, fit helper, logic. Must load in <head> so components register before the scene parses. -->
-  <script src="./js/data.js?v=3"></script>
-  <script src="./js/fit.js?v=3"></script>
-  <script src="./js/app.js?v=3"></script>
-  <script src="./js/challenge-data.js?v=3"></script>
-  <script src="./js/challenge.js?v=3"></script>
+  <script src="./js/data.js?v=4"></script>
+  <script src="./js/fit.js?v=4"></script>
+  <script src="./js/app.js?v=4"></script>
+  <script src="./js/challenge-data.js?v=4"></script>
+  <script src="./js/challenge.js?v=4"></script>
 </head>
 <body data-screen="home">
 
@@ -151,7 +151,7 @@
 
   <!-- ===== WebAR scene. One target entity per organ is added by js/app.js from js/data.js. ===== -->
   <a-scene
-    mindar-image="imageTargetSrc: ./assets/targets/organs.mind?v=3; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
+    mindar-image="imageTargetSrc: ./assets/targets/organs.mind?v=4; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
     gltf-model="dracoDecoderPath: ./assets/draco/"
     color-space="sRGB"
     renderer="colorManagement: true; physicallyCorrectLights: true; alpha: true;"

@@ -183,6 +183,9 @@ body[data-ar="off"] .sheet { background: #1d1f22; }
 .panel { padding: 12px 4px 4px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips--scroll { position: relative; flex-wrap: nowrap; overflow-x: auto; touch-action: pan-x; margin: 0 -4px; padding: 4px 4px 8px; scrollbar-width: none; }
+.chips--scroll::-webkit-scrollbar { display: none; }
+.chips--scroll .chip { flex: 0 0 auto; }
 .chip { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--plate-2); color: #fff; font-weight: 600; }
 .chip[aria-pressed="true"] { background: var(--select); color: var(--ink); }
 .note { margin-top: 12px; }

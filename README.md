@@ -16,9 +16,9 @@ OrganoAR is a free, educational web app for students and schools. Point a phone 
 
 ## What students can do
 
-- **Parts**: explore the healthy organ with labels on each part.
+- **Parts**: explore the healthy organ with six to eight labelled parts, each with a short explanation.
 - **Effects**: choose alcohol, smoking or narcotics and slide the years to see how the organ can change.
-- **Quiz**: find each part on the 3D model, then answer from memory.
+- **Quiz**: find five parts on the 3D model, picked at random each round, then answer two questions from memory.
 - **Challenge**: *Protect the organs*. Twelve questions: facts, myths and real situations, such as a friend offering a cigarette. Missed organs get a second chance. Play alone or in two teams.
 - **Help**: who to talk to, with helpline numbers for India.
 
