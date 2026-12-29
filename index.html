@@ -3,111 +3,110 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0f172a">
-  <title>OrganoAR — AR Anatomy Flashcards</title>
+  <meta name="theme-color" content="#e7eaec">
+  <meta name="description" content="Scan an anatomy card, or open an organ without one, to explore it in 3D and test your recall.">
+  <title>OrganoAR: AR anatomy flashcards</title>
+  <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./css/styles.css">
 
   <!-- WebAR core (pinned versions) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.2/dist/mindar-image-aframe.prod.js"></script>
 
-  <!-- App: content → fit helper → logic. Must load in <head> so components register before the scene parses. -->
+  <!-- App: content, fit helper, logic. Must load in <head> so components register before the scene parses. -->
   <script src="./js/data.js"></script>
   <script src="./js/fit.js"></script>
   <script src="./js/app.js"></script>
 </head>
-<body>
+<body data-screen="home">
 
-  <!-- ===== Welcome / permission gate ===== -->
-  <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="gate-card">
-      <div class="brand" aria-hidden="true">🫀</div>
-      <h1 id="gateTitle">OrganoAR</h1>
-      <p class="tag">AR anatomy flashcards: explore how substances affect organs, then test your recall.</p>
+  <!-- ===== Home ===== -->
+  <main id="home" class="home">
+    <div class="home-inner">
+      <h1>OrganoAR</h1>
+      <p class="lede">Scan an anatomy card to see the organ in 3D, learn its parts, then quiz yourself.</p>
 
-      <div class="scholar">
-        <b>Karthick B</b>
-        <span class="role">UX / HCI Research Scholar</span>
-        <span>NITTTR Chennai</span>
-      </div>
+      <button id="startBtn" class="btn btn--primary btn--wide" type="button">Scan a card</button>
+      <p id="homeStatus" class="home-status" role="status" aria-live="polite"></p>
 
-      <ol class="steps">
-        <li>Open or print an organ card.</li>
-        <li>Tap <b>Start AR</b> and allow the camera.</li>
-        <li>Point at the card, then drag to rotate, pinch to zoom and tap the dots.</li>
-      </ol>
+      <h2 id="deckTitle">No card? Pick an organ</h2>
+      <ul id="deck" class="deck" aria-labelledby="deckTitle"></ul>
 
-      <label class="consent">
-        <input type="checkbox" id="consent">
-        <span>Optional: record my taps and quiz results anonymously <b>on this device</b> to help the research study. Nothing is uploaded.</span>
-      </label>
+      <details class="study">
+        <summary>Research study options</summary>
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span>Record my taps and quiz results anonymously <b>on this device</b> to help the study. This is optional and nothing is uploaded.</span>
+        </label>
+        <div id="logTools" hidden>
+          <button id="exportBtn" class="linkbtn" type="button">Export session log (CSV)</button>
+          <button id="clearBtn" class="linkbtn" type="button">Clear log</button>
+        </div>
+      </details>
 
-      <button id="startBtn" class="btn btn--primary" type="button">Start AR</button>
-      <p id="gateStatus" class="gate-status" role="status" aria-live="polite"></p>
-      <p id="cardsAvail" class="cards-avail"></p>
-      <div id="logTools" hidden>
-        <button id="exportBtn" class="linkbtn" type="button">Export session log (CSV)</button>
-        <button id="clearBtn" class="linkbtn" type="button">Clear</button>
-      </div>
+      <footer class="credit">
+        <p><b>Karthick B</b>, UX/HCI Research Scholar, NITTTR Chennai</p>
+        <p>For teaching only. Not medical advice.</p>
+      </footer>
+    </div>
+  </main>
+
+  <!-- ===== Scanning ===== -->
+  <div id="scan" class="scan" hidden>
+    <div class="scan-frame" aria-hidden="true"></div>
+    <div class="ui scan-help">
+      <p id="scanMsg" role="status" aria-live="polite"></p>
+      <button id="scanBrowse" class="btn" type="button">Pick an organ instead</button>
     </div>
   </div>
 
-  <!-- ===== Scanning hint ===== -->
-  <div id="scanHint" class="ui scan-hint" role="status" aria-live="polite" hidden>
-    <span class="reticle" aria-hidden="true"></span>
-    <span>Point the camera at an organ card</span>
-  </div>
-
-  <!-- ===== Top bar ===== -->
+  <!-- ===== Top bar (scanning + organ) ===== -->
   <header id="topbar" class="ui topbar" hidden>
+    <button id="backBtn" class="icon-btn" type="button" aria-label="Back to all organs">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
     <div class="organ-id">
-      <b id="organName">Organ</b>
-      <span id="organSub"></span>
+      <h1 id="organName" tabindex="-1"></h1>
+      <span id="organSub" role="status" aria-live="polite"></span>
     </div>
-    <div class="seg" role="group" aria-label="Mode">
-      <button id="modeExplore" type="button" aria-pressed="true">Explore</button>
-      <button id="modeRecall" type="button" aria-pressed="false">Recall</button>
-    </div>
-    <button id="resetViewBtn" class="icon-btn" type="button" aria-label="Reset view" title="Reset view">⟲</button>
+    <button id="retryBtn" class="btn btn--small" type="button" hidden>Try again</button>
+    <button id="resetViewBtn" class="icon-btn" type="button" aria-label="Reset view" title="Reset view">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg>
+    </button>
   </header>
 
-  <!-- ===== Bottom dock ===== -->
-  <div id="dock" class="ui dock" hidden>
+  <!-- ===== Labels drawn over the 3D organ (filled by js/app.js) ===== -->
+  <div id="labels" class="labels" hidden><svg id="leaders" aria-hidden="true"></svg></div>
 
-    <aside id="infoCard" class="card info" aria-live="polite">
-      <div class="info-head">
-        <span id="phaseBadge" class="badge is-early">Early</span>
-        <span id="impactPill" class="pill is-low">Impact 5/100</span>
-        <span class="spacer"></span>
-        <button id="infoToggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="infoBody" aria-label="Hide details">▾</button>
+  <!-- ===== Bottom sheet ===== -->
+  <section id="sheet" class="ui sheet" aria-label="Organ details" hidden>
+    <div class="sheet-head">
+      <div class="tabs" role="tablist" aria-label="Organ sections">
+        <button id="tabParts"   role="tab" type="button" data-tab="parts"   aria-controls="panel">Parts</button>
+        <button id="tabEffects" role="tab" type="button" data-tab="effects" aria-controls="panel">Effects</button>
+        <button id="tabQuiz"    role="tab" type="button" data-tab="quiz"    aria-controls="panel">Quiz</button>
       </div>
-      <div id="infoBody" class="info-body scroll">
-        <div id="impactBar" class="bar" aria-hidden="true"><i></i></div>
-        <div id="hotspotBox" class="hotspot-box" hidden>
-          <header><strong id="hsName"></strong><button id="hsClose" type="button" aria-label="Close detail">✕</button></header>
-          <p id="hsNote"></p>
+      <button id="sheetToggle" class="icon-btn" type="button" aria-expanded="true" aria-controls="panel" aria-label="Hide panel">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>
+      </button>
+    </div>
+    <div id="panel" class="panel scroll" role="tabpanel" tabindex="-1">
+      <div id="partsPanel"></div>
+      <div id="effectsPanel" hidden>
+        <div id="chips" class="chips" role="group" aria-label="Substance"></div>
+        <div class="slider">
+          <div class="slider-label"><label for="years">Years of use</label><output id="yearsOut" for="years"></output></div>
+          <input id="years" type="range" min="0" max="20" step="1" value="0">
         </div>
-        <ul id="symptoms" class="symptoms"></ul>
-        <ul id="mechanisms" class="mech"></ul>
-        <p class="disclaimer">Illustrative teaching model, not medical advice or a prediction. The impact index is a simplified score, not a clinical measure.</p>
+        <div id="effectsBody" class="effects-body"></div>
       </div>
-    </aside>
-
-    <section id="explorePanel" class="card controls" aria-label="Exposure controls">
-      <div id="chips" class="chips" role="group" aria-label="Substances"></div>
-      <div class="slider">
-        <div class="slider-label"><label for="years">Exposure timeline</label><output id="yearsOut" for="years">1 year</output></div>
-        <input id="years" type="range" min="1" max="20" step="1" value="1" aria-valuetext="1 year">
-        <div class="ticks" aria-hidden="true"><span>1 yr</span><span>3 yrs</span><span>10 yrs</span><span>20+ yrs</span></div>
-      </div>
-    </section>
-
-    <section id="recallPanel" class="card recall" aria-label="Recall flashcard" aria-live="polite" hidden></section>
-  </div>
+      <div id="quizPanel" hidden></div>
+    </div>
+  </section>
 
   <pre id="debug" class="debug" hidden></pre>
 
-  <!-- ===== WebAR scene ===== -->
+  <!-- ===== WebAR scene. One target entity per organ is added by js/app.js from js/data.js. ===== -->
   <a-scene
     mindar-image="imageTargetSrc: ./assets/targets/organs.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
     gltf-model="dracoDecoderPath: ./assets/draco/"
@@ -116,25 +115,10 @@
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false"
     embedded>
-
-    <!-- Raycaster on the camera (MindAR-recommended) so hotspot dots are tappable; no on-screen cursor ring. -->
-    <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"
-              cursor="fuse: false; rayOrigin: mouse;" raycaster="far: 10000; objects: .clickable"></a-camera>
-
-    <a-light type="ambient" intensity="1.8"></a-light>
-    <a-light type="directional" position="1 2 3" intensity="2.0"></a-light>
-
-    <!-- One entry per card image in assets/targets/organs.mind (index order = image order when compiled).
-         Models are fetched lazily on first detection, never at page load. -->
-    <a-entity id="target0" mindar-image-target="targetIndex: 0"><a-entity organ-pivot="organ: BRAIN"></a-entity></a-entity>
-    <a-entity id="target1" mindar-image-target="targetIndex: 1"><a-entity organ-pivot="organ: LUNGS"></a-entity></a-entity>
-    <a-entity id="target2" mindar-image-target="targetIndex: 2"><a-entity organ-pivot="organ: HEART"></a-entity></a-entity>
-    <a-entity id="target3" mindar-image-target="targetIndex: 3"><a-entity organ-pivot="organ: LIVER"></a-entity></a-entity>
-    <a-entity id="target4" mindar-image-target="targetIndex: 4"><a-entity organ-pivot="organ: KIDNEYS"></a-entity></a-entity>
-    <!-- STOMACH (index 5): organs.mind currently holds 5 images. Recompile it with a 6th (Stomach) card,
-         set MIND_TARGET_COUNT = 6 in js/data.js, then uncomment:
-    <a-entity id="target5" mindar-image-target="targetIndex: 5"><a-entity organ-pivot="organ: STOMACH"></a-entity></a-entity>
-    -->
+    <a-camera position="0 0 0" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
+    <a-light type="ambient" intensity="1.6"></a-light>
+    <a-light type="directional" position="1 2 3" intensity="1.8"></a-light>
+    <a-light type="directional" position="-2 -1 3" intensity="1.1"></a-light>
   </a-scene>
 
 </body>

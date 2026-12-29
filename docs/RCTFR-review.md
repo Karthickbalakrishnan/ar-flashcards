@@ -1,5 +1,7 @@
 # OrganoAR code and design review (RCTFR)
 
+> **Superseded in part by [RCTFR-review-2.md](RCTFR-review-2.md).** Finding 1 and open actions 1 and 2 below assumed the wrong card order; the review never opened the images stored in `organs.mind`.
+
 Framework used: **R**ole · **C**ontext · **T**ask · **F**ormat · **R**eview (results and open actions).
 
 ## R — Role

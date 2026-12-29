@@ -5,19 +5,19 @@
    hotspot.pos  = [x, y, z] in NORMALISED model units: (point - bbox centre) / largest
                   bbox side. They stay correct whatever scale the model is fitted at.
                   Use tools/hotspot-picker.html to read new coordinates by tapping a model.
-   targetIndex  = index of the card image inside assets/targets/organs.mind
+   hotspot.view = optional yaw (deg) to turn to when this part is chosen, for parts that
+                  cannot be seen from the organ's opening view (`yaw`).
+   targetIndex  = index of the card image inside assets/targets/organs.mind. This is the ONLY
+                  place the card→organ mapping lives. It must match the order the images were
+                  compiled in: open tools/check-cards.html to see the picture stored at each index.
    ========================================================================== */
 window.ORGANOAR = (function () {
   'use strict';
 
-  // Number of images compiled into assets/targets/organs.mind (verified: 5).
-  // Raise it to 6 after recompiling the .mind file with a Stomach card as image #6.
-  const MIND_TARGET_COUNT = 5;
-
   const SUBSTANCES = [
-    { id: 'Alcohol',  icon: '🍺' },
-    { id: 'Smoking',  icon: '🚬' },
-    { id: 'Narcotics', icon: '💊' }
+    { id: 'Alcohol' },
+    { id: 'Smoking' },
+    { id: 'Narcotics' }
   ];
 
   const PHASES = {
@@ -28,7 +28,7 @@ window.ORGANOAR = (function () {
 
   const ORGANS = {
     BRAIN: {
-      name: 'Brain', targetIndex: 0, model: './assets/models/brain.glb',
+      name: 'Brain', targetIndex: 5, model: './assets/models/brain.glb',
       yaw: 90,            // initial turn (deg) so the first view is the lateral view
       sizeShift: -0.08,   // schematic: atrophy (shrinks up to 8 % at max impact)
       primary: 'Alcohol',
@@ -43,11 +43,11 @@ window.ORGANOAR = (function () {
         Narcotics: 'Opioids and stimulants alter reward-circuit signalling, driving tolerance and craving.'
       },
       hotspots: [
-        { id: 'frontal',    name: 'Frontal lobe', pos: [-0.377, 0.161, 0.322],
+        { id: 'frontal',    name: 'Frontal lobe', pos: [-0.295, 0.179, 0.328],
           note: 'Planning, decision-making and impulse control. Chronic substance use is linked to reduced frontal grey matter.' },
-        { id: 'cerebellum', name: 'Cerebellum',   pos: [-0.229, -0.326, -0.239],
+        { id: 'cerebellum', name: 'Cerebellum',   pos: [-0.285, -0.196, -0.181],
           note: 'Coordinates balance and movement. Long-term heavy alcohol use is a recognised cause of cerebellar degeneration (unsteady gait).' },
-        { id: 'brainstem',  name: 'Brainstem',    pos: [-0.112, -0.363, 0.044],
+        { id: 'brainstem',  name: 'Brainstem',    pos: [-0.056, -0.289, -0.027],
           note: 'Controls breathing and heart rate. Alcohol and opioid overdoses are dangerous because they suppress these reflexes.' }
       ],
       cards: [
@@ -59,7 +59,7 @@ window.ORGANOAR = (function () {
     },
 
     LUNGS: {
-      name: 'Lungs', targetIndex: 1, model: './assets/models/lung.glb',
+      name: 'Lungs', targetIndex: 3, model: './assets/models/lung.glb',
       yaw: 0, sizeShift: 0, primary: 'Smoking',
       phases: {
         early: ['Cilia paralysis', 'Chronic cough', 'Bronchial inflammation'],
@@ -76,8 +76,8 @@ window.ORGANOAR = (function () {
           note: 'Main airway, lined with cilia and mucus that trap particles and sweep them out.' },
         { id: 'bronchi', name: 'Main bronchi', pos: [0, -0.011, 0.048],
           note: 'Branch into ever-smaller airways. Chronic smoke exposure causes inflammation and mucus over-production (chronic bronchitis).' },
-        { id: 'rlung',   name: 'Right lung (alveoli)', pos: [-0.219, -0.164, 0.156],
-          note: 'Alveoli here exchange oxygen and CO₂. Smoke breaks down alveolar walls (emphysema), reducing gas exchange.' }
+        { id: 'rlung',   name: 'Right lung', pos: [-0.219, -0.164, 0.156],
+          note: 'Its alveoli exchange oxygen and CO₂. Smoke breaks down alveolar walls (emphysema), reducing gas exchange.' }
       ],
       cards: [
         { q: 'Where in the lungs does gas exchange take place?',
@@ -88,7 +88,7 @@ window.ORGANOAR = (function () {
     },
 
     HEART: {
-      name: 'Heart', targetIndex: 2, model: './assets/models/heart.glb',
+      name: 'Heart', targetIndex: 0, model: './assets/models/heart.glb',
       yaw: 0, sizeShift: 0.08, primary: 'Smoking',   // schematic: dilation (+8 %)
       phases: {
         early: ['Vascular spasm', 'Raised resting heart rate', 'Spikes in blood pressure'],
@@ -117,8 +117,10 @@ window.ORGANOAR = (function () {
     },
 
     LIVER: {
-      name: 'Liver', targetIndex: 3, model: './assets/models/liver.glb',
-      yaw: 90, sizeShift: -0.08, primary: 'Alcohol',  // schematic: cirrhotic shrinkage
+      name: 'Liver', targetIndex: 2, model: './assets/models/liver.glb',
+      yaw: 270,           // anterior view, to match the card
+      sizeShift: -0.08,   // schematic: cirrhotic shrinkage
+      primary: 'Alcohol',
       phases: {
         early: ['Hepatic steatosis (fatty liver)', 'Raised liver enzymes (AST/ALT)'],
         mid:   ['Chronic hepatitis (inflammation)', 'Fibrotic scar deposits'],
@@ -130,11 +132,11 @@ window.ORGANOAR = (function () {
         Narcotics: 'Many drugs are processed by the liver; injecting drugs also raises viral-hepatitis risk.'
       },
       hotspots: [
-        { id: 'rlobe', name: 'Right lobe', pos: [-0.003, 0, -0.333],
+        { id: 'rlobe', name: 'Right lobe', pos: [0.255, -0.094, 0.281],
           note: 'The larger lobe. Hepatocytes here metabolise alcohol and many drugs; chronic overload causes fat build-up, inflammation and scarring.' },
-        { id: 'llobe', name: 'Left lobe', pos: [-0.118, 0.055, 0.275],
+        { id: 'llobe', name: 'Left lobe', pos: [0.152, 0.088, -0.245],
           note: 'The smaller lobe, sharing the same blood supply. In cirrhosis scar tissue spreads through every lobe.' },
-        { id: 'gb',    name: 'Gallbladder', pos: [0.1, -0.314, 0.112],
+        { id: 'gb',    name: 'Gallbladder', pos: [-0.074, -0.22, 0.151], view: 90,
           note: 'Stores bile made by the liver for fat digestion. Liver disease can disrupt bile flow and cause jaundice.' }
       ],
       cards: [
@@ -146,7 +148,7 @@ window.ORGANOAR = (function () {
     },
 
     KIDNEYS: {
-      name: 'Kidneys', targetIndex: 4, model: './assets/models/kidney.glb',
+      name: 'Kidney', targetIndex: 1, model: './assets/models/kidney.glb',
       yaw: 0, sizeShift: -0.08, primary: 'Alcohol',
       phases: {
         early: ['Fluctuating glomerular filtration rate', 'Dehydration strain'],
@@ -159,11 +161,11 @@ window.ORGANOAR = (function () {
         Narcotics: 'Some drugs injure the kidneys directly or through muscle breakdown (rhabdomyolysis).'
       },
       hotspots: [
-        { id: 'cortex',  name: 'Renal cortex', pos: [-0.22, 0.11, 0.1],
+        { id: 'cortex',  name: 'Renal cortex', pos: [-0.228, 0.13, -0.014],
           note: 'Outer layer containing the glomeruli, the blood filters. High blood pressure and some drugs damage these filters.' },
-        { id: 'vessels', name: 'Renal artery & vein', pos: [0.22, 0.132, 0.135],
+        { id: 'vessels', name: 'Renal artery & vein', pos: [0.247, 0.099, 0.032],
           note: 'Carry blood in and out. The kidneys receive roughly a fifth of cardiac output, so vascular damage affects them quickly.' },
-        { id: 'ureter',  name: 'Ureter', pos: [0.072, -0.197, 0.157],
+        { id: 'ureter',  name: 'Ureter', pos: [0.048, -0.18, 0.056],
           note: 'Carries urine to the bladder. Dehydration concentrates urine and raises kidney-stone risk.' }
       ],
       cards: [
@@ -175,7 +177,7 @@ window.ORGANOAR = (function () {
     },
 
     STOMACH: {
-      name: 'Stomach', targetIndex: 5, model: './assets/models/stomach.glb',
+      name: 'Stomach', targetIndex: 4, model: './assets/models/stomach.glb',
       yaw: 0, sizeShift: 0, primary: 'Alcohol',
       phases: {
         early: ['Erosion of the mucosal lining', 'Acid-reflux episodes'],
@@ -204,12 +206,12 @@ window.ORGANOAR = (function () {
     }
   };
 
-  const LIST = Object.keys(ORGANS).map(function (k) {
+  const LIST = Object.keys(ORGANS).map(function (k) {   // sorted by card index below
     const o = ORGANS[k];
     o.key = k;
-    o.available = o.targetIndex < MIND_TARGET_COUNT;
+    o.thumb = './assets/thumbs/' + k.toLowerCase() + '.webp';
     return o;
-  });
+  }).sort(function (a, b) { return a.targetIndex - b.targetIndex; });
 
-  return { MIND_TARGET_COUNT: MIND_TARGET_COUNT, SUBSTANCES: SUBSTANCES, PHASES: PHASES, ORGANS: ORGANS, LIST: LIST };
+  return { SUBSTANCES: SUBSTANCES, PHASES: PHASES, ORGANS: ORGANS, LIST: LIST };
 })();

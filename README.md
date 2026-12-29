@@ -2,8 +2,12 @@
 
 A mobile-first WebAR prototype for science education. Point a phone at a printed organ card and a 3D model appears over it.
 
-- **Explore** — rotate and zoom the organ, tap the dots to learn about its parts, and use the substance and timeline controls to see how alcohol, smoking and narcotics affect it.
-- **Recall** — answer short flashcard questions about the organ you are looking at, reveal the answer, then rate yourself.
+- **Scan a card**, or pick an organ from the home screen without one.
+- **Parts**: labels point at each part of the healthy organ. Choose one to read about it; the model turns to show it.
+- **Effects**: pick alcohol, smoking or narcotics and slide the years of use to see how the organ changes.
+- **Quiz**: find each part on the 3D model, then answer recall questions. Missed items can be practised again.
+
+If the card drops out of view the organ stays on screen, so reading and quizzes are never interrupted.
 
 Built for the research project *Embodied Learning with AR and Interactive 3D Visualization for Science Education* (see [RESEARCH.md](RESEARCH.md), [METHODOLOGY.md](METHODOLOGY.md) and `research/`).
 
@@ -24,29 +28,33 @@ Append `?debug=1` to show a small HUD (active organ, visible cards, model load s
 
 `assets/targets/organs.mind` is a compiled MindAR image-target file. The image order used when it was compiled decides which index is which organ:
 
-| Index | Organ | Status |
-|------:|-------|--------|
-| 0 | Brain | active |
-| 1 | Lungs | active |
-| 2 | Heart | active |
-| 3 | Liver | active |
-| 4 | Kidneys | active |
-| 5 | Stomach | **not in `organs.mind`** (the file holds 5 images) |
+| Index | Card | Organ |
+|---|---|---|
+| 0 | Heart | Heart |
+| 1 | Kidney | Kidney |
+| 2 | Liver | Liver |
+| 3 | Lung | Lungs |
+| 4 | Stomach | Stomach |
+| 5 | Brain | Brain (print `assets/cards/brain.png`) |
 
-To enable the Stomach: recompile all six card images with the [MindAR compiler](https://hiukim.github.io/mind-ar-js-doc/tools/compile) (Stomach as image 6), replace `assets/targets/organs.mind`, set `MIND_TARGET_COUNT = 6` in `js/data.js`, and uncomment the `target5` entity in `index.html`. Confirm the mapping by scanning each card with `?debug=1`.
+The mapping is set in one place: `targetIndex` in `js/data.js`. **After recompiling `organs.mind`, open `tools/check-cards.html`.** It shows the picture stored at each index beside the organ it opens.
 
 ## Project layout
 
 ```
-index.html                 page + A-Frame scene (one target entity per card)
+index.html                 page + A-Frame scene (card targets are generated from js/data.js)
 css/styles.css             design tokens and components
 js/data.js                 ALL content: organs, phases, hotspots, flashcards, card→index map
 js/fit.js                  auto-fits any GLB to the card (models ship at very different sizes)
-js/app.js                  components, gestures, Explore/Recall UI, opt-in research log
+js/app.js                  organ component, labels, gestures, Parts/Effects/Quiz, camera, opt-in research log
 assets/models/*.glb        organ models (loaded lazily, only when a card is first seen)
 assets/draco/              Draco decoder, self-hosted (liver.glb is Draco-compressed)
 assets/targets/            MindAR target files
 tools/hotspot-picker.html  tap a model to read hotspot coordinates for js/data.js
+tools/check-cards.html    see which picture each card index holds and which organ it opens
+assets/cards/             printable card images
+assets/thumbs/            home-screen pictures of each organ
+assets/fonts/             Barlow, self-hosted (SIL Open Font License)
 ar-stem-flashcards.jsx     reference React/Three.js molecule viewer (not used by index.html)
 research/, *.md            study design, hypotheses, literature review, protocols
 docs/RCTFR-review.md       code review: findings, changes, verification, open actions
@@ -58,7 +66,7 @@ Everything a subject-matter reviewer needs is in `js/data.js`: phase text, per-s
 
 ## Research log (opt-in)
 
-On the start screen a participant can tick *record my taps and quiz results anonymously on this device*. Events are stored in the browser's `localStorage` only and exported as CSV with the link on the start screen. Nothing is uploaded.
+On the home screen, under **Research study options**, a participant can tick *record my taps and quiz results anonymously on this device*. Events are stored in the browser's `localStorage` only and exported as CSV from the same place. Nothing is uploaded.
 
 | Event | Detail |
 |-------|--------|
@@ -67,6 +75,8 @@ On the start screen a participant can tick *record my taps and quiz results anon
 | `rotate` / `pinch_zoom` | degrees / scale |
 | `hotspot_tap` | hotspot id |
 | `substance`, `timeline`, `mode`, `reset_view` | selection / years / mode |
+| `organ_open` | via `card` or `list` |
+| `find_answer` | target part, tapped part, correct yes/no, latency (ms) |
 | `card_reveal` | card index, reveal latency (ms) |
 | `card_rating` | card index, recalled yes/no |
 | `deck_done` | recalled / total |
@@ -75,7 +85,7 @@ These cover the interaction metrics named in METHODOLOGY.md (rotations, time on 
 
 ## Performance notes
 
-The six models total about 3.3 MB (lung 1.3 MB is the largest). They were compressed from about 69 MB with the command below and still load on demand. To compress a new or replacement model the same way:
+The six models total about 3.6 MB (lung 1.3 MB is the largest). They were compressed from about 69 MB with the command below and still load on demand. To compress a new or replacement model the same way:
 
 ```bash
 npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024

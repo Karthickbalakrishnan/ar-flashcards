@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OrganoAR card check</title>
+  <style>
+    body { margin: 0; padding: 20px; font: 16px/1.45 system-ui, sans-serif; color: #1d1f22; background: #e7eaec; }
+    #out { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; padding: 0; list-style: none; }
+    canvas { width: 100%; display: block; }
+    .bad { color: #b3202c; font-weight: 700; }
+  </style>
+  <script src="../js/data.js"></script>
+</head>
+<body>
+  <!-- Developer tool. A .mind file keeps a small grey copy of every card. This page shows the picture stored
+       at each index next to the organ js/data.js opens for it, so a wrong mapping is obvious at a glance. -->
+  <h1>Card check</h1>
+  <p>Each picture must match the organ named under it. If not, change <code>targetIndex</code> in <code>js/data.js</code>.</p>
+  <p id="msg" role="status">Reading organs.mind</p>
+  <ul id="out"></ul>
+  <script>
+    // Minimal MessagePack reader: enough for the types MindAR writes.
+    function unpack(buf) {
+      const v = new DataView(buf), u = new Uint8Array(buf), td = new TextDecoder(); let p = 0;
+      const n = (size, get) => { const x = v[get](p); p += size; return x; };
+      const str = (l) => { const s = td.decode(u.subarray(p, p + l)); p += l; return s; };
+      const bin = (l) => { const b = u.subarray(p, p + l); p += l; return b; };
+      const arr = (l) => { const a = []; for (let i = 0; i < l; i++) a.push(read()); return a; };
+      const map = (l) => { const o = {}; for (let i = 0; i < l; i++) { const k = read(); o[k] = read(); } return o; };
+      function read() {
+        const c = u[p++];
+        if (c < 0x80) return c; if (c < 0x90) return map(c & 15); if (c < 0xa0) return arr(c & 15);
+        if (c < 0xc0) return str(c & 31); if (c >= 0xe0) return c - 256;
+        switch (c) {
+          case 0xc0: return null; case 0xc2: return false; case 0xc3: return true;
+          case 0xc4: return bin(n(1, 'getUint8')); case 0xc5: return bin(n(2, 'getUint16')); case 0xc6: return bin(n(4, 'getUint32'));
+          case 0xca: return n(4, 'getFloat32'); case 0xcb: return n(8, 'getFloat64');
+          case 0xcc: return n(1, 'getUint8'); case 0xcd: return n(2, 'getUint16'); case 0xce: return n(4, 'getUint32'); case 0xcf: return Number(n(8, 'getBigUint64'));
+          case 0xd0: return n(1, 'getInt8'); case 0xd1: return n(2, 'getInt16'); case 0xd2: return n(4, 'getInt32'); case 0xd3: return Number(n(8, 'getBigInt64'));
+          case 0xd9: return str(n(1, 'getUint8')); case 0xda: return str(n(2, 'getUint16')); case 0xdb: return str(n(4, 'getUint32'));
+          case 0xdc: return arr(n(2, 'getUint16')); case 0xdd: return arr(n(4, 'getUint32'));
+          case 0xde: return map(n(2, 'getUint16')); case 0xdf: return map(n(4, 'getUint32'));
+        }
+        throw new Error('Unsupported type 0x' + c.toString(16));
+      }
+      return read();
+    }
+    fetch('../assets/targets/organs.mind').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then((b) => {
+      const cards = unpack(b).dataList, list = window.ORGANOAR.LIST;
+      cards.forEach((card, i) => {
+        const t = card.trackingData.reduce((a, x) => (x.width > a.width ? x : a)), cv = document.createElement('canvas');
+        cv.width = t.width; cv.height = t.height;
+        const g = cv.getContext('2d'), im = g.createImageData(t.width, t.height);
+        for (let k = 0; k < t.data.length; k++) { im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = t.data[k]; im.data[k * 4 + 3] = 255; }
+        g.putImageData(im, 0, 0);
+        const o = list.filter((x) => x.targetIndex === i), li = document.createElement('li'), c = document.createElement('p');
+        c.textContent = 'Index ' + i + ' opens: ' + (o.length ? o.map((x) => x.name).join(' and ') : 'nothing');
+        if (o.length !== 1) c.className = 'bad';
+        li.append(cv, c); document.getElementById('out').append(li);
+      });
+      const extra = list.filter((o) => o.targetIndex >= cards.length).map((o) => o.name);
+      const m = document.getElementById('msg');
+      m.textContent = cards.length + ' cards in organs.mind.' + (extra.length ? ' No card for: ' + extra.join(', ') + '.' : '');
+      m.className = extra.length ? 'bad' : '';
+    }).catch((e) => { document.getElementById('msg').textContent = 'Could not read organs.mind (' + e.message + '). Serve the repo over HTTP.'; });
+  </script>
+</body>
+</html>
