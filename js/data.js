@@ -28,7 +28,7 @@ window.ORGANOAR = (function () {
 
   const ORGANS = {
     BRAIN: {
-      name: 'Brain', targetIndex: 5, model: './assets/models/brain.glb',
+      name: 'Brain', targetIndex: 5, model: './assets/models/brain.glb?v=2',
       yaw: 90,            // initial turn (deg) so the first view is the lateral view
       sizeShift: -0.08,   // schematic: atrophy (shrinks up to 8 % at max impact)
       primary: 'Alcohol',
