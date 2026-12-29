@@ -4,10 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#e7eaec">
-  <meta name="description" content="Scan an anatomy card, or open an organ without one, to explore it in 3D and test your recall.">
-  <title>OrganoAR: AR anatomy flashcards</title>
+  <meta name="description" content="Free 3D anatomy for schools. See what smoking, alcohol and drugs do inside the body, then play a challenge to protect six organs.">
+  <title>OrganoAR: see what smoking, alcohol and drugs do to the body</title>
+  <meta name="author" content="Karthick B">
+  <meta name="copyright" content="© 2026 Karthick B. Educational use only.">
   <link rel="preload" href="./assets/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./css/styles.css?v=2">
+  <link rel="stylesheet" href="./css/styles.css?v=3">
 
   <!-- WebAR core (pinned versions) -->
   <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
@@ -15,9 +17,11 @@
 
   <!-- Raise every ?v= number in this file when you publish, so browsers never mix old and new files. -->
   <!-- App: content, fit helper, logic. Must load in <head> so components register before the scene parses. -->
-  <script src="./js/data.js?v=2"></script>
-  <script src="./js/fit.js?v=2"></script>
-  <script src="./js/app.js?v=2"></script>
+  <script src="./js/data.js?v=3"></script>
+  <script src="./js/fit.js?v=3"></script>
+  <script src="./js/app.js?v=3"></script>
+  <script src="./js/challenge-data.js?v=3"></script>
+  <script src="./js/challenge.js?v=3"></script>
 </head>
 <body data-screen="home">
 
@@ -25,13 +29,44 @@
   <main id="home" class="home">
     <div class="home-inner">
       <h1>OrganoAR</h1>
-      <p class="lede">Scan an anatomy card to see the organ in 3D, learn its parts, then quiz yourself.</p>
+      <p class="lede">See what smoking, alcohol and drugs do inside the body, before anyone offers you the first one.</p>
 
       <button id="startBtn" class="btn btn--primary btn--wide" type="button">Scan a card</button>
+      <button id="challengeBtn" class="btn btn--wide btn--second" type="button">Play the challenge</button>
       <p id="homeStatus" class="home-status" role="status" aria-live="polite"></p>
 
       <h2 id="deckTitle">No card? Pick an organ</h2>
       <ul id="deck" class="deck" aria-labelledby="deckTitle"></ul>
+
+      <section aria-labelledby="whyTitle">
+        <h2 id="whyTitle">Why this matters</h2>
+        <ul id="facts" class="facts"></ul>
+      </section>
+
+      <section aria-labelledby="schoolTitle">
+        <h2 id="schoolTitle">For schools</h2>
+        <p>Many children meet tobacco before anyone has explained it to them. Schools can change that. We ask every school to:</p>
+        <ul class="asks">
+          <li>Start early, before age 10, and repeat it every year.</li>
+          <li>Show what happens inside the body, not only warn about it.</li>
+          <li>Keep tobacco, vapes, alcohol and drugs away from the school and its gate.</li>
+          <li>Give every child an adult they can talk to without fear. Addiction needs help, not punishment.</li>
+        </ul>
+        <details>
+          <summary>A 20-minute lesson with this app</summary>
+          <ol class="asks">
+            <li><b>5 minutes:</b> open the lungs together. Find the parts on the healthy organ.</li>
+            <li><b>5 minutes:</b> go to Effects and slide the years. Ask the class what changed.</li>
+            <li><b>8 minutes:</b> play the challenge in two teams on one phone or a projector.</li>
+            <li><b>2 minutes:</b> tell students who they can talk to in your school.</li>
+          </ol>
+        </details>
+      </section>
+
+      <section aria-labelledby="helpTitle">
+        <h2 id="helpTitle">Need help?</h2>
+        <div id="helpBox"></div>
+      </section>
 
       <details class="study">
         <summary>Research study options</summary>
@@ -46,11 +81,18 @@
       </details>
 
       <footer class="credit">
-        <p><b>Karthick B</b>, UX/HCI Research Scholar, NITTTR Chennai</p>
-        <p>For teaching only. Not medical advice.</p>
+        <p>© 2026 <b>Karthick B</b>, UX/HCI Research Scholar, NITTTR Chennai. For educational use only. This is a teaching illustration, not medical advice.</p>
+        <details>
+          <summary>3D model credits</summary>
+          <p>The organ models belong to their creators and are used under Creative Commons licences. They were compressed for the web, and the app changes their colour and size in Effects. The brain's material was also converted.</p>
+          <ul id="modelCredits" class="asks"></ul>
+        </details>
       </footer>
     </div>
   </main>
+
+  <!-- ===== Challenge (filled by js/challenge.js) ===== -->
+  <main id="game" class="game" hidden><div id="gameBody" class="game-inner"></div></main>
 
   <!-- ===== Scanning ===== -->
   <div id="scan" class="scan" hidden>
@@ -109,7 +151,7 @@
 
   <!-- ===== WebAR scene. One target entity per organ is added by js/app.js from js/data.js. ===== -->
   <a-scene
-    mindar-image="imageTargetSrc: ./assets/targets/organs.mind?v=2; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
+    mindar-image="imageTargetSrc: ./assets/targets/organs.mind?v=3; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; maxTrack: 1;"
     gltf-model="dracoDecoderPath: ./assets/draco/"
     color-space="sRGB"
     renderer="colorManagement: true; physicallyCorrectLights: true; alpha: true;"

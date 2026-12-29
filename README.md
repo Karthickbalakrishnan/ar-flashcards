@@ -1,17 +1,43 @@
-# OrganoAR - AR Anatomy Flashcards
+# OrganoAR
 
-A mobile-first WebAR prototype for science education. Point a phone at a printed organ card and a 3D model appears over it.
+**See what smoking, alcohol and drugs do inside the body, before anyone offers you the first one.**
 
-- **Scan a card**, or pick an organ from the home screen without one.
-- **Parts**: labels point at each part of the healthy organ. Choose one to read about it; the model turns to show it.
-- **Effects**: pick alcohol, smoking or narcotics and slide the years of use to see how the organ changes.
-- **Quiz**: find each part on the 3D model, then answer recall questions. Missed items can be practised again.
+OrganoAR is a free, educational web app for students and schools. Point a phone at a printed organ card, or simply pick an organ, and explore it in 3D. No install and no headset.
 
-If the card drops out of view the organ stays on screen, so reading and quizzes are never interrupted.
+**Open it:** https://karthickbalakrishnan.github.io/ar-flashcards/
 
-Built for the research project *Embodied Learning with AR and Interactive 3D Visualization for Science Education* (see [RESEARCH.md](RESEARCH.md), [METHODOLOGY.md](METHODOLOGY.md) and `research/`).
+## Why it exists
 
-> Teaching illustration only. The "impact index" is a simplified score, not a clinical measure or medical advice.
+- Among Indian students aged 13 to 15 who smoke cigarettes, 38% first tried one before age 10. ([GYTS India 2019](https://pib.gov.in/PressReleasePage.aspx?PRID=1744555))
+- Tobacco kills more than 7 million people every year. ([WHO, 2026](https://www.who.int/news-room/fact-sheets/detail/tobacco))
+- Alcohol caused 2.6 million deaths and drug use 0.6 million in 2019. ([WHO, 2024](https://www.who.int/news/item/25-06-2024-over-3-million-annual-deaths-due-to-alcohol-and-drug-use-majority-among-men))
+- About 4 in 10 cancer cases are linked to preventable causes, and tobacco is the biggest. ([WHO and IARC, 2026](https://www.iarc.who.int/wp-content/uploads/2026/02/pr375_E.pdf))
+- Tobacco use among those Indian students fell by 42% between 2009 and 2019. Change is possible.
+
+## What students can do
+
+- **Parts**: explore the healthy organ with labels on each part.
+- **Effects**: choose alcohol, smoking or narcotics and slide the years to see how the organ can change.
+- **Quiz**: find each part on the 3D model, then answer from memory.
+- **Challenge**: *Protect the organs*. Twelve questions: facts, myths and real situations, such as a friend offering a cigarette. Missed organs get a second chance. Play alone or in two teams.
+- **Help**: who to talk to, with helpline numbers for India.
+
+## For schools
+
+We ask every school to start before age 10, show what happens inside the body, keep tobacco, alcohol and drugs away from the gate, and give every child an adult they can talk to without fear.
+
+A 20-minute lesson:
+
+1. **5 minutes:** open the lungs and find the parts on the healthy organ.
+2. **5 minutes:** go to Effects, slide the years, and ask what changed.
+3. **8 minutes:** play the challenge in two teams on one phone or a projector.
+4. **2 minutes:** tell students who they can talk to in your school.
+
+## Research
+
+Built for the research project *Embodied Learning with AR and Interactive 3D Visualization for Science Education* by Karthick B, UX/HCI Research Scholar, NITTTR Chennai. See [RESEARCH.md](RESEARCH.md), [METHODOLOGY.md](METHODOLOGY.md) and `research/`.
+
+This is an early prototype. It has not yet been shown to improve learning or change behaviour; that is what the study will test. The health content still needs review by a medical expert.
 
 ## Run it
 
@@ -45,6 +71,8 @@ The mapping is set in one place: `targetIndex` in `js/data.js`. **After recompil
 index.html                 page + A-Frame scene (card targets are generated from js/data.js)
 css/styles.css             design tokens and components
 js/data.js                 ALL content: organs, phases, hotspots, flashcards, card→index map
+js/challenge-data.js       challenge questions, facts, helplines and model credits, with sources
+js/challenge.js            the challenge and the awareness sections on the home screen
 js/fit.js                  auto-fits any GLB to the card (models ship at very different sizes)
 js/app.js                  organ component, labels, gestures, Parts/Effects/Quiz, camera, opt-in research log
 assets/models/*.glb        organ models (loaded lazily, only when a card is first seen)
@@ -57,12 +85,17 @@ assets/thumbs/            home-screen pictures of each organ
 assets/fonts/             Barlow, self-hosted (SIL Open Font License)
 ar-stem-flashcards.jsx     reference React/Three.js molecule viewer (not used by index.html)
 research/, *.md            study design, hypotheses, literature review, protocols
-docs/RCTFR-review.md       code review: findings, changes, verification, open actions
+docs/RCTFR-review*.md      code and design reviews
+LICENSE.md, CREDITS.md     copyright and permitted use, third-party credits
 ```
 
 ## Editing content
 
-Everything a subject-matter reviewer needs is in `js/data.js`: phase text, per-substance mechanisms, hotspot notes and the flashcard questions. Hotspot positions are normalised to the model's bounding box, so they stay correct if the fit changes. To add or move one, open `tools/hotspot-picker.html` (served over HTTP), pick the organ, tap the surface and paste the printed `pos`.
+A subject-matter reviewer needs two files. `js/data.js` holds phase text, per-substance mechanisms, hotspot notes and flashcard questions. `js/challenge-data.js` holds the challenge, facts and helplines. Check the helpline numbers every year.
+
+When you publish a change, raise every `?v=` number in `index.html` so browsers load matching files.
+
+Hotspot positions are normalised to the model's bounding box, so they stay correct if the fit changes. To add or move one, open `tools/hotspot-picker.html` (served over HTTP), pick the organ, tap the surface and paste the printed `pos`.
 
 ## Research log (opt-in)
 
@@ -80,6 +113,9 @@ On the home screen, under **Research study options**, a participant can tick *re
 | `card_reveal` | card index, reveal latency (ms) |
 | `card_rating` | card index, recalled yes/no |
 | `deck_done` | recalled / total |
+| `challenge_start` | teams yes/no |
+| `challenge_answer` | question, correct yes/no, second chance yes/no, latency (ms) |
+| `challenge_done` | right first time, organs protected, team score |
 
 These cover the interaction metrics named in METHODOLOGY.md (rotations, time on task, reveal-to-answer latency).
 
@@ -96,3 +132,11 @@ The models now require the Draco and WebP glTF extensions (Draco decoder is self
 ## Stack
 
 A-Frame 1.4.2 · MindAR 1.2.2 (image tracking) · three.js (via A-Frame). No build step.
+
+## Copyright
+
+© 2026 Karthick B. For educational, non-commercial use only. See [LICENSE.md](LICENSE.md).
+
+The 3D models, libraries and fonts belong to their creators and keep their own licences. See [CREDITS.md](CREDITS.md).
+
+OrganoAR is a teaching illustration, not medical advice.

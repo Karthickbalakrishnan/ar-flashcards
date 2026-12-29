@@ -11,6 +11,12 @@ The prototype combines an AR interface for spatial exploration and a 3D educatio
 
 The project addresses a practical and theoretical question: can immersive interfaces improve learning outcomes and engagement when compared to traditional static learning materials?
 
+## Public Health Aim
+
+The anatomy content is used for a purpose: helping school students understand what tobacco, alcohol and drugs do inside the body before they are first offered them. In India, 38% of student cigarette smokers aged 13 to 15 first tried one before age 10 (GYTS-4, 2019), so prevention has to begin in school.
+
+A game challenge adds myths, facts and refusal situations to the anatomy. Whether this changes knowledge, attitudes or intentions is an open question. It should be measured separately from anatomy recall, and work with children needs ethics approval and consent from parents or guardians.
+
 ## Research Questions
 
 1. How does an AR-based 3D educational interface influence conceptual understanding compared to static 2D explanations?

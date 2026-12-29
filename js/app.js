@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OrganoAR app logic
+   OrganoAR app logic. © 2026 Karthick B. Educational use only.
    Sections: 1 helpers, 2 research log, 3 state, 4 organ component, 5 staging + labels,
              6 gestures, 7 panels, 8 screens + card tracking, 9 camera, 10 start-up
 
@@ -71,7 +71,7 @@
 
   /* ------------------------------------------------------------------ 3 state */
   const App = {
-    screen: 'home',               // 'home' | 'scan' | 'organ'
+    screen: 'home',               // 'home' | 'scan' | 'organ' | 'game'
     camera: 'off',                // 'off' | 'starting' | 'on'
     active: null,                 // organ key on screen
     anchored: false,              // true while the active organ sits on its card
@@ -321,7 +321,7 @@
   /* -------------------------------------------------------------- 6 gestures */
   // One pointer = rotate, two pointers = pinch-zoom, wheel = zoom. Panels are ignored; pins are not.
   const G = { pts: new Map(), moved: 0, rotated: 0, pinchD: 0, scale0: 1, pinched: false };
-  const inUi = (t) => !!(t && t.closest && t.closest('.ui, .home'));
+  const inUi = (t) => !!(t && t.closest && t.closest('.ui, .home, .game'));
   const pinchDist = () => { const p = [...G.pts.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); };
 
   document.addEventListener('pointerdown', (e) => {
@@ -419,6 +419,7 @@
         box.appendChild(el('h3', { textContent: ph.label + ' changes (' + ph.range + ')' }));
         box.appendChild(el('ul', {}, o.phases[phaseOf(App.years)].map((t) => el('li', { textContent: t }))));
         subs.forEach((s) => box.appendChild(el('p', {}, [el('b', { textContent: s.id + ': ' }), o.mechanisms[s.id]])));
+        box.appendChild(el('p', { textContent: 'Harm builds up over time. Never starting is safest, and getting help to stop is worth it at any age.' }));
         box.appendChild(el('p', { className: 'fine', textContent: 'Colour and size changes on the model are illustrative, not a prediction for any person.' }));
       }
       const pv = activePivot(); if (pv) pv.applyEffects();
@@ -565,11 +566,13 @@
     document.body.dataset.ar = App.camera === 'on' ? 'on' : 'off';
     $('home').hidden = name !== 'home';
     $('scan').hidden = name !== 'scan';
+    $('game').hidden = name !== 'game';
     $('topbar').hidden = name === 'home';
     $('sheet').hidden = name !== 'organ';
     $('resetViewBtn').hidden = name !== 'organ';
     if (name !== 'organ') Labels.build();
     if (name === 'scan') $('organName').textContent = 'Scan a card';
+    if (name === 'game') $('organName').textContent = 'Challenge';
     clearTimeout(scanTimer);
     if (name === 'scan') {
       $('scanMsg').textContent = 'Fit the whole card inside the frame';
@@ -628,10 +631,14 @@
     G.pts.clear();
     setScreen('home');
     renderDeck(); refreshLogTools();
+    $('challengeBtn').textContent = App.challengeBest !== undefined ? 'Play the challenge (best: ' + App.challengeBest + ' of 6 organs)' : 'Play the challenge';
   }
   // Leaving home adds one history entry, so the phone's Back button returns here instead of closing the site.
   function leaveHome() { if (!history.state || !history.state.organoar) history.pushState({ organoar: true }, ''); }
   function goBack() { if (history.state && history.state.organoar) history.back(); else goHome(); }
+
+  // Shared with js/challenge.js
+  App.kit = { el: el, button: button, shuffled: shuffled, Log: Log, goBack: goBack, openGame: function () { leaveHome(); setScreen('game'); } };
 
   function debugHud() {
     if (!DEBUG) return;

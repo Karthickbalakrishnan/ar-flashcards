@@ -1,5 +1,5 @@
 /* ==========================================================================
-   OrganoAR — content & configuration (pure data, no app logic)
+   OrganoAR — content & configuration (pure data, no app logic). © 2026 Karthick B. Educational use only.
    Edit this file to change organs, hotspots, flashcards or card→target mapping.
 
    hotspot.pos  = [x, y, z] in NORMALISED model units: (point - bbox centre) / largest
