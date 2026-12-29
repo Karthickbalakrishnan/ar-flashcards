@@ -25,7 +25,7 @@
   function intro() {
     screen([
       el('h2', { textContent: 'Protect the organs' }),
-      el('p', { className: 'game-lede', textContent: 'Smoking, alcohol and drugs put six organs at risk. Answer well to protect each one. It takes about four minutes.' }),
+      el('p', { className: 'game-lede', textContent: 'Smoking, alcohol and drugs put these ' + D.LIST.length + ' organs at risk. Answer well to protect each one. It takes about six minutes.' }),
       shelf(new Set()),
       el('div', { className: 'stack' }, [
         button('Play on my own', 'btn btn--primary btn--wide', () => start(false)),
@@ -88,7 +88,7 @@
     Log.add('challenge_done', null, { teams: g.teams, right: g.right, of: g.base, organs: n, score: s });
     if (!g.teams) App.challengeBest = Math.max(App.challengeBest || 0, n);
     const title = g.teams ? (s[0] === s[1] ? 'It’s a draw, ' + s[0] + ' each' : 'Team ' + (s[0] > s[1] ? 'A' : 'B') + ' wins, ' + Math.max(s[0], s[1]) + ' to ' + Math.min(s[0], s[1]))
-      : n === 6 ? 'All six organs protected' : n + ' of 6 organs protected';
+      : n === D.LIST.length ? 'All ' + n + ' organs protected' : n + ' of ' + D.LIST.length + ' organs protected';
     const shared = el('p', { className: 'game-meta' }); shared.setAttribute('role', 'status');
     screen([
       el('h2', { textContent: title }),
@@ -105,7 +105,7 @@
   }
 
   async function share(out) {
-    const url = location.href.split(/[?#]/)[0], text = 'Can you protect all six organs? A short challenge about smoking, alcohol and drugs.';
+    const url = location.href.split(/[?#]/)[0], text = 'Can you protect every organ? A short challenge about smoking, alcohol and drugs.';
     try {
       if (navigator.share) await navigator.share({ title: 'OrganoAR', text: text, url: url });
       else { await navigator.clipboard.writeText(text + ' ' + url); out.textContent = 'Link copied.'; }

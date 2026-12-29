@@ -142,6 +142,7 @@
       mesh.traverse((n) => {
         if (!n.isMesh) return;
         this.meshes.push(n);
+        n.userData.solid = ![].concat(n.material).some((m) => m.transparent);   // clear parts don't hide pins
         // glTF defaults metalness to 1; with no environment map that renders nearly black.
         [].concat(n.material).forEach((m) => { if ('metalness' in m && !m.metalnessMap) m.metalness = 0; });
       });
@@ -216,10 +217,12 @@
     },
     layout(cam) {
       if (!this.group) return;
+      // A-Frame's default near plane (0.005) leaves too little depth precision at this distance: surfaces flicker.
+      if (cam.near < 10) { cam.near = 10; cam.updateProjectionMatrix(); }
       const a = this.area();
       const pxPerUnit = innerHeight / (2 * this.D * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
       const w = a.x1 - a.x0, h = a.y1 - a.y0;
-      this.group.scale.setScalar(Math.max(1, Math.min(h * 0.84 / FIT_LIMITS.h, w * (w < 600 ? 0.64 : 0.72) / FIT_LIMITS.w) / pxPerUnit));
+      this.group.scale.setScalar(Math.max(1, Math.min(h * 0.84 / FIT_LIMITS.h, w * (w < 380 ? 0.58 : w < 600 ? 0.64 : 0.72) / FIT_LIMITS.w) / pxPerUnit));
       this.group.position.set(((a.x0 + a.x1) / 2 - innerWidth / 2) / pxPerUnit, (innerHeight / 2 - (a.y0 + a.y1) / 2) / pxPerUnit, -this.D);
     }
   };
@@ -294,6 +297,16 @@
         i.ty = Math.max(i.ty, a.y0 + 22);
         col.push(i);
       });
+      // Stacking can push a tag onto a pin: slide it to the nearest clear spot.
+      const onPin = (t, ty) => this.items.some((p) => p.x > t.tx - 12 && p.x < t.tx + t.w + 12 && Math.abs(p.y - ty) < 29);
+      [used.l, used.r].forEach((col) => col.forEach((t, k) => {
+        const least = k ? col[k - 1].ty + GAP : a.y0 + 22;
+        t.ty = Math.max(t.ty, least);
+        for (let d = 0; d < 160; d += 4) {
+          if (t.ty - d >= least && !onPin(t, t.ty - d)) { t.ty -= d; break; }
+          if (!onPin(t, t.ty + d)) { t.ty += d; break; }
+        }
+      }));
       // Tags pushed past the bottom move back up as a stack.
       [used.l, used.r].forEach((col) => {
         let max = a.y1 - 22;
@@ -314,7 +327,7 @@
       this.items.forEach((i) => {
         const p = pv.pointOf(i.h, new THREE.Vector3()), dist = p.distanceTo(eye);
         rc.set(eye, p.sub(eye).normalize());
-        const hit = rc.intersectObjects(pv.meshes, false)[0];
+        const hit = rc.intersectObjects(pv.meshes.filter((m) => m.userData.solid), false)[0];
         i.behind = !!hit && hit.distance < dist - 0.06 * world;
         [i.pin, i.tag, i.line].forEach((n) => n.classList.toggle('is-behind', i.behind));
       });
@@ -647,7 +660,7 @@
     G.pts.clear();
     setScreen('home');
     renderDeck(); refreshLogTools();
-    $('challengeBtn').textContent = App.challengeBest !== undefined ? 'Play the challenge (best: ' + App.challengeBest + ' of 6 organs)' : 'Play the challenge';
+    $('challengeBtn').textContent = App.challengeBest !== undefined ? 'Play the challenge (best: ' + App.challengeBest + ' of ' + D.LIST.length + ' organs)' : 'Play the challenge';
   }
   // Leaving home adds one history entry, so the phone's Back button returns here instead of closing the site.
   function leaveHome() { if (!history.state || !history.state.organoar) history.pushState({ organoar: true }, ''); }

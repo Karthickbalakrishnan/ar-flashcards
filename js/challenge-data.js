@@ -23,6 +23,18 @@ window.ORGANOAR_AWARE = {
     { id: 'kidneys', organ: 'KIDNEYS', kind: 'myth', answer: false,
       q: 'Your kidneys are safe from smoking because smoke never reaches them.',
       why: 'Chemicals from smoke travel in the blood. They narrow blood vessels, so the kidneys get less blood and oxygen.', src: 'National Kidney Foundation' },
+    { id: 'mouth', organ: 'MOUTH', kind: 'myth', answer: false,
+      q: 'Chewing tobacco or gutka is safe because there is no smoke.',
+      why: 'Smokeless tobacco and areca nut cause about one in three mouth cancers worldwide. They also damage the gums.', src: 'IARC, 2024' },
+    { id: 'pancreas', organ: 'PANCREAS', kind: 'myth', answer: true,
+      q: 'Heavy drinking can scar the organ that controls your blood sugar.',
+      why: 'That organ is the pancreas. Alcohol is the most common cause of its lasting inflammation, chronic pancreatitis.', src: 'NHS' },
+    { id: 'bladder', organ: 'BLADDER', kind: 'myth', answer: false,
+      q: 'Smoking can’t affect the bladder.',
+      why: 'Harmful chemicals from smoke end up in the urine, which sits in the bladder. Smoking is a known cause of bladder cancer.', src: 'CDC' },
+    { id: 'eye', organ: 'EYE', kind: 'myth', answer: true,
+      q: 'Smoking can lead to losing your sight.',
+      why: 'Smoking is linked to cataracts and to damage of the macula, the spot that gives you sharp central sight.', src: 'CDC' },
     { id: 'vape', kind: 'myth', answer: false,
       q: 'Vapes only make harmless water vapour.',
       why: 'The cloud is an aerosol, not water vapour. It can carry nicotine, heavy metals and tiny particles deep into the lungs.', src: 'CDC' },
@@ -69,7 +81,9 @@ window.ORGANOAR_AWARE = {
     { t: 'Human liver and gallbladder', by: 'ElliotSS', url: 'https://sketchfab.com/3d-models/human-liver-and-gallbladder-6c4e9bd0d49f4828b804259330c0c6c4', lic: 'CC BY 4.0' },
     { t: 'Realistic Human Lungs', by: 'neshallads', url: 'https://sketchfab.com/3d-models/realistic-human-lungs-ce09f4099a68467880f46e61eb9a3531', lic: 'CC BY 4.0' },
     { t: 'Realistic Human Stomach', by: 'neshallads', url: 'https://sketchfab.com/3d-models/realistic-human-stomach-e0f1952de7204654ba469c3e887a029b', lic: 'CC BY-NC 4.0' },
-    { t: 'Human Brain', by: '3DRT STUDIOS', url: 'https://sketchfab.com/3d-models/human-brain-7a27c17fd6c0488bb31ab093236a47fb', lic: 'CC BY 4.0' }
+    { t: 'Human Brain', by: '3DRT STUDIOS', url: 'https://sketchfab.com/3d-models/human-brain-7a27c17fd6c0488bb31ab093236a47fb', lic: 'CC BY 4.0' },
+    { t: 'Pancreas, urinary bladder and eye', by: 'Human Reference Atlas (HuBMAP), shown opened and recoloured', url: 'https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html', lic: 'CC BY 4.0' },
+    { t: 'Mouth and throat', by: 'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International, shown opened and recoloured', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/', lic: 'CC BY 4.0' }
   ],
   licenceUrl: { 'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/', 'CC BY-NC 4.0': 'https://creativecommons.org/licenses/by-nc/4.0/' }
 };

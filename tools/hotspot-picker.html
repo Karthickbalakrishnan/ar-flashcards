@@ -22,10 +22,12 @@
     Drag = rotate, wheel = zoom, TAP/CLICK a point on the model = print its normalised coordinates,
     ready to paste into a hotspot's `pos: [x, y, z]` in js/data.js. Uses the same fit as the app.
   -->
-  <a-scene embedded vr-mode-ui="enabled: false" background="color: #dfe6ee" gltf-model="dracoDecoderPath: ../assets/draco/">
+  <a-scene embedded vr-mode-ui="enabled: false" background="color: #dfe6ee" gltf-model="dracoDecoderPath: ../assets/draco/"
+    color-space="sRGB" renderer="colorManagement: true; physicallyCorrectLights: true;">
     <a-camera position="0 0 2.2" look-controls="enabled: false" wasd-controls="enabled: false"></a-camera>
-    <a-light type="ambient" intensity="1.8"></a-light>
-    <a-light type="directional" position="1 2 3" intensity="2"></a-light>
+    <a-light type="ambient" intensity="1.6"></a-light>
+    <a-light type="directional" position="1 2 3" intensity="1.8"></a-light>
+    <a-light type="directional" position="-2 -1 3" intensity="1.1"></a-light>
     <a-entity id="pivot"><a-entity id="model"></a-entity></a-entity>
   </a-scene>
 

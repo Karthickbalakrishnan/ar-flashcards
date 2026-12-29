@@ -10,10 +10,12 @@
 | `lung.glb` | [Realistic Human Lungs](https://sketchfab.com/3d-models/realistic-human-lungs-ce09f4099a68467880f46e61eb9a3531) | [neshallads](https://sketchfab.com/neshallads) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `stomach.glb` | [Realistic Human Stomach](https://sketchfab.com/3d-models/realistic-human-stomach-e0f1952de7204654ba469c3e887a029b) | [neshallads](https://sketchfab.com/neshallads) | [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | `brain.glb` | [Human Brain](https://sketchfab.com/3d-models/human-brain-7a27c17fd6c0488bb31ab093236a47fb) | [3DRT STUDIOS](https://sketchfab.com/Hanako.com) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `pancreas.glb`, `bladder.glb`, `eye.glb` | [Human Reference Atlas 3D reference organs](https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html) (Visible Human male) | HuBMAP, Human Reference Atlas | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `mouth.glb` | [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/) | BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
-**Changes made:** all models were compressed for the web. The brain's material was converted to a format the app can show. In Effects, the app changes a model's colour, surface and size.
+**Changes made:** all models were compressed for the web. The brain's material was converted to a format the app can show. The bladder, eye and mouth were cut open so the inside can be seen, some inner structures were left out, and the pancreas, bladder, eye and mouth were given new colours. The mouth geometry was taken from the simplified copy in [ashemag/human-atlas](https://github.com/ashemag/human-atlas). In Effects, the app changes a model's colour, surface and size.
 
-The home-screen pictures in `assets/thumbs/` are renders of these models. The Brain card shows a render of the brain model.
+The home-screen pictures in `assets/thumbs/` are renders of these models. The Brain, Mouth, Pancreas, Bladder and Eye cards show renders of their models.
 
 **The kidney and stomach models do not allow commercial use.** Replace them before any commercial version.
 

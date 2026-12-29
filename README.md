@@ -6,6 +6,8 @@ OrganoAR is a free, educational web app for students and schools. Point a phone 
 
 **Open it:** https://karthickbalakrishnan.github.io/ar-flashcards/
 
+**Organs:** heart, lungs, brain, liver, kidney, stomach, mouth and throat, pancreas, bladder and eye.
+
 ## Why it exists
 
 - Among Indian students aged 13 to 15 who smoke cigarettes, 38% first tried one before age 10. ([GYTS India 2019](https://pib.gov.in/PressReleasePage.aspx?PRID=1744555))
@@ -16,10 +18,10 @@ OrganoAR is a free, educational web app for students and schools. Point a phone 
 
 ## What students can do
 
-- **Parts**: explore the healthy organ with six to eight labelled parts, each with a short explanation.
+- **Parts**: explore ten healthy organs with 71 labelled parts, each with a short explanation.
 - **Effects**: choose alcohol, smoking or narcotics and slide the years to see how the organ can change.
 - **Quiz**: find five parts on the 3D model, picked at random each round, then answer two questions from memory.
-- **Challenge**: *Protect the organs*. Twelve questions: facts, myths and real situations, such as a friend offering a cigarette. Missed organs get a second chance. Play alone or in two teams.
+- **Challenge**: *Protect the organs*. Sixteen questions: facts, myths and real situations, such as a friend offering a cigarette. Missed organs get a second chance. Play alone or in two teams.
 - **Help**: who to talk to, with helpline numbers for India.
 
 ## For schools
@@ -61,7 +63,13 @@ Append `?debug=1` to show a small HUD (active organ, visible cards, model load s
 | 2 | Liver | Liver |
 | 3 | Lung | Lungs |
 | 4 | Stomach | Stomach |
-| 5 | Brain | Brain (print `assets/cards/brain.png`) |
+| 5 | Brain | Brain |
+| 6 | Mouth | Mouth and throat |
+| 7 | Pancreas | Pancreas |
+| 8 | Bladder | Bladder |
+| 9 | Eye | Eye |
+
+Print cards 5 to 9 from `assets/cards/`.
 
 The mapping is set in one place: `targetIndex` in `js/data.js`. **After recompiling `organs.mind`, open `tools/check-cards.html`.** It shows the picture stored at each index beside the organ it opens.
 
@@ -121,7 +129,7 @@ These cover the interaction metrics named in METHODOLOGY.md (rotations, time on 
 
 ## Performance notes
 
-The six models total about 3.6 MB (lung 1.3 MB is the largest). They were compressed from about 69 MB with the command below and still load on demand. To compress a new or replacement model the same way:
+The ten models total about 4 MB (lung 1.3 MB is the largest). The first six were compressed from about 69 MB with the command below and still load on demand. To compress a new or replacement model the same way:
 
 ```bash
 npx @gltf-transform/cli optimize in.glb out.glb --compress draco --texture-compress webp --texture-size 1024

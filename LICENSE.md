@@ -7,7 +7,7 @@ This covers the OrganoAR source code, interface design, written content, quiz an
 ## You may, free of charge
 
 - use, show and play OrganoAR for **non-commercial education**, such as in schools, colleges, homes and awareness sessions
-- print the Brain card in `assets/cards/` for that purpose
+- print the cards in `assets/cards/` for that purpose
 - share a link to the app or this repository
 
 Please credit "OrganoAR by Karthick B".

@@ -123,7 +123,8 @@ video { z-index: 0 !important; max-width: none; }
 .game-note { font-weight: 600; }
 .stack { display: grid; gap: 10px; }
 .btn--answer { background: var(--plate); padding: 12px 18px; }
-.shelf { list-style: none; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.shelf { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 18px; }
+.shelf span { display: block; }
 .shelf li { padding: 4px 2px 6px; text-align: center; background: var(--plate); color: var(--on-plate); border: 3px solid var(--plate); border-radius: 8px; font-size: .75rem; line-height: 1.2; }
 .shelf img { width: 100%; height: auto; opacity: .45; }
 .shelf li.is-safe { border-color: #2c9a5d; }
@@ -159,6 +160,7 @@ video { z-index: 0 !important; max-width: none; }
 .pin::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--plate); box-shadow: 0 0 0 1.5px #fff; }
 .is-quiz .pin::before { width: 20px; height: 20px; }
 .pin.is-behind::before { opacity: .45; }
+.pin.is-on { z-index: 2; }        /* the chosen part is never hidden by a name tag */
 .pin.is-on::before { background: var(--select); }
 .pin.is-good::before { background: var(--good); }
 .pin.is-bad::before { background: var(--bad); }

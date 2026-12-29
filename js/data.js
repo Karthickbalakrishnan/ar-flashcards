@@ -251,6 +251,156 @@ window.ORGANOAR = (function () {
         { q: 'Absorption of which vitamin depends on intrinsic factor made in the stomach?',
           a: 'Vitamin B12.' }
       ]
+    },
+
+    MOUTH: {
+      name: 'Mouth and throat', targetIndex: 6, model: './assets/models/mouth.glb',
+      yaw: 75, sizeShift: 0, primary: 'Smoking',
+      phases: {
+        early: ['Bad breath and stained teeth', 'Dry mouth and sore gums'],
+        mid: ['Gum disease: bleeding, shrinking gums', 'More tooth decay', 'White or red patches that a dentist must check'],
+        late: ['Loose or lost teeth', 'Higher risk of mouth and throat cancer']
+      },
+      mechanisms: {
+        Alcohol:   'Dries the mouth and irritates its lining. It raises the risk of mouth and throat cancer, and much more when combined with tobacco.',
+        Smoking:   'Smoke and chewing tobacco, including gutka, damage the gums and lining. Smokeless tobacco and areca nut cause about 1 in 3 mouth cancers worldwide.',
+        Narcotics: 'Opioids, methamphetamine and other drugs dry the mouth. Saliva protects teeth, so decay can become severe.'
+      },
+      hotspots: [
+        { id: 'lips', name: 'Lips', pos: [-0.097, 0.169, 0.448],
+          note: 'Close the mouth and help form speech. Smoking raises the risk of lip cancer.' },
+        { id: 'uteeth', name: 'Teeth', pos: [0.13, 0.222, 0.087], view: -60,
+          note: 'Cut and grind food. Tobacco stains them, and gum disease can make them loose.' },
+        { id: 'gums', name: 'Gums', pos: [0.074, 0.032, 0.178], view: -60,
+          note: 'Hold the teeth in place. Tobacco weakens them, and chewing tobacco kept against the gum can make it shrink back.' },
+        { id: 'jaw', name: 'Lower jaw', pos: [-0.055, -0.121, 0.255],
+          note: 'The bone that holds the lower teeth and moves when you chew and talk.' },
+        { id: 'hpalate', name: 'Hard palate', pos: [-0.041, 0.447, -0.027],
+          note: 'The bony front part of the roof of the mouth.' },
+        { id: 'spalate', name: 'Soft palate', pos: [-0.173, 0.31, -0.359],
+          note: 'The soft back part of the roof of the mouth. It lifts to close off the nose when you swallow.' },
+        { id: 'tongue', name: 'Tongue', pos: [-0.301, 0.096, 0.09],
+          note: 'Moves food, tastes and shapes speech. Its sides are a common place for mouth cancer to start.' },
+        { id: 'gland', name: 'Salivary gland', pos: [0.074, 0.117, -0.155], view: 180,
+          note: 'This one sits under the jaw and is seen from behind. It makes saliva, which protects teeth and starts digestion. Many drugs and alcohol leave the mouth dry.' },
+        { id: 'epiglottis', name: 'Epiglottis', pos: [-0.191, -0.122, -0.258],
+          note: 'A flap that covers the airway when you swallow, so food does not enter the lungs.' },
+        { id: 'throat', name: 'Throat (pharynx)', pos: [-0.1, -0.021, -0.444],
+          note: 'Shared path for air and food. Tobacco and alcohol together greatly raise the risk of cancer here.' }
+      ],
+      cards: [
+        { q: 'Which two substances together greatly raise the risk of mouth and throat cancer?',
+          a: 'Tobacco and alcohol.' },
+        { q: 'Is chewing tobacco safer for the mouth because there is no smoke?',
+          a: 'No. Smokeless tobacco also causes mouth cancer and gum damage.' }
+      ]
+    },
+
+    PANCREAS: {
+      name: 'Pancreas', targetIndex: 7, model: './assets/models/pancreas.glb',
+      yaw: -20, sizeShift: -0.08, primary: 'Alcohol',
+      phases: {
+        early: ['Often no symptoms at first', 'A sudden, very painful attack can happen (acute pancreatitis)'],
+        mid: ['Repeated inflammation and scarring (chronic pancreatitis)', 'Long-lasting tummy pain'],
+        late: ['Trouble digesting food, and weight loss', 'Diabetes, when insulin-making cells are lost', 'Higher risk of pancreatic cancer']
+      },
+      mechanisms: {
+        Alcohol:   'Drinking alcohol is the most common cause of chronic pancreatitis, a lasting scarring of the pancreas.',
+        Smoking:   'Raises the risk of chronic pancreatitis and pancreatic cancer, and adds to the harm from alcohol.',
+        Narcotics: 'The evidence is weaker here. Some drugs, such as cocaine and cannabis, have been linked to sudden pancreatitis.'
+      },
+      hotspots: [
+        { id: 'head', name: 'Head', pos: [-0.273, -0.119, 0.349],
+          note: 'The wide end, tucked into the curve of the duodenum. Most pancreatic cancers start here.' },
+        { id: 'uncinate', name: 'Uncinate process', pos: [-0.253, -0.237, 0.24],
+          note: 'A small hook-shaped part of the head that sits behind large blood vessels.' },
+        { id: 'neck', name: 'Neck', pos: [-0.17, -0.026, 0.362],
+          note: 'The short, narrow part between the head and the body.' },
+        { id: 'body', name: 'Body', pos: [-0.029, 0.1, 0.267],
+          note: 'The middle part, lying behind the stomach. It makes juices that digest fat, protein and starch.' },
+        { id: 'tail', name: 'Tail', pos: [0.285, 0.192, -0.044],
+          note: 'The thin end near the spleen. It is rich in the cells that make insulin, which controls blood sugar.' }
+      ],
+      cards: [
+        { q: 'Which hormone made by the pancreas lowers blood sugar?',
+          a: 'Insulin.' },
+        { q: 'What is the most common cause of chronic pancreatitis?',
+          a: 'Drinking alcohol.' }
+      ]
+    },
+
+    BLADDER: {
+      name: 'Bladder', targetIndex: 8, model: './assets/models/bladder.glb',
+      yaw: 0, sizeShift: -0.1, primary: 'Smoking',
+      phases: {
+        early: ['Irritated lining', 'Needing to pass urine more often'],
+        mid: ['Ongoing inflammation', 'Pain, or blood in the urine, which needs a doctor'],
+        late: ['Scarred bladder that holds less', 'Higher risk of bladder cancer']
+      },
+      mechanisms: {
+        Alcohol:   'Makes the body produce more urine and can irritate the bladder.',
+        Smoking:   'Harmful chemicals from smoke pass into the urine and sit against the bladder wall. Smoking is a major cause of bladder cancer.',
+        Narcotics: 'Regular ketamine use can scar and shrink the bladder, sometimes for life. Opioids can make it hard to pass urine.'
+      },
+      hotspots: [
+        { id: 'dome', name: 'Dome', pos: [0.002, 0.281, -0.057],
+          note: 'The top of the bladder. It rises and stretches as urine fills it.' },
+        { id: 'ureters', name: 'Ureter opening', pos: [0.356, 0.214, -0.187],
+          note: 'Where urine from a kidney drips in. There is one on each side.' },
+        { id: 'trigone', name: 'Trigone', pos: [0.013, -0.04, -0.11],
+          note: 'A smooth triangle between the two ureter openings and the outlet. It senses when the bladder is filling.' },
+        { id: 'wall', name: 'Bladder wall', pos: [0.36, -0.105, 0.031],
+          note: 'Stretchy muscle that squeezes to push urine out. Harmful chemicals from smoke sit against this lining. The front is cut away here so you can see inside.' },
+        { id: 'neck', name: 'Bladder neck', pos: [-0.013, -0.217, -0.067],
+          note: 'The outlet at the bottom. Muscle here stays tight until you are ready to go.' }
+      ],
+      cards: [
+        { q: 'How do harmful chemicals from smoke reach the bladder?',
+          a: 'They pass from the lungs into the blood, then the kidneys filter them into the urine.' },
+        { q: 'Which drug is known for scarring and shrinking the bladder?',
+          a: 'Ketamine.' }
+      ]
+    },
+
+    EYE: {
+      name: 'Eye', targetIndex: 9, model: './assets/models/eye.glb',
+      yaw: -60, sizeShift: 0, primary: 'Smoking',
+      phases: {
+        early: ['Dry, red, irritated eyes', 'Blurred sight while affected by the substance'],
+        mid: ['Clouding of the lens (cataract) can start earlier', 'Damage to small blood vessels in the retina'],
+        late: ['Damage to the macula and loss of central sight', 'Permanent sight loss is possible']
+      },
+      mechanisms: {
+        Alcohol:   'Blurs or doubles vision for hours. Long-term heavy drinking with a poor diet can damage the optic nerve.',
+        Smoking:   'Raises the risk of cataract and macular degeneration, two major causes of sight loss.',
+        Narcotics: 'Opioids shrink the pupils and stimulants widen them. Injecting drugs can carry infection to the eye.'
+      },
+      hotspots: [
+        { id: 'cornea', name: 'Cornea', pos: [0.101, 0.111, 0.455], view: -75,
+          note: 'The clear front window that bends light into the eye. Smoke irritates it.' },
+        { id: 'iris', name: 'Iris', pos: [0.201, 0.143, 0.359],
+          note: 'The coloured ring of muscle that changes the size of the pupil.' },
+        { id: 'pupil', name: 'Pupil', pos: [0.22, 0.008, 0.377], view: -20,
+          note: 'The opening that lets light in. Opioids make it very small and stimulants make it wide.' },
+        { id: 'lens', name: 'Lens', pos: [0.315, 0.007, 0.343],
+          note: 'Focuses light on the retina. Smoking makes it more likely to turn cloudy, which is called a cataract.' },
+        { id: 'ciliary', name: 'Ciliary body', pos: [0.178, -0.225, 0.3],
+          note: 'Muscle that changes the shape of the lens so you can see near and far.' },
+        { id: 'sclera', name: 'Sclera', pos: [0.173, -0.292, 0.36], view: -20,
+          note: 'The tough white outer coat that protects the eye.' },
+        { id: 'retina', name: 'Retina', pos: [-0.118, -0.285, -0.19],
+          note: 'The light-sensitive layer that turns light into nerve signals.' },
+        { id: 'macula', name: 'Macula', pos: [0.131, 0.014, -0.418],
+          note: 'The small spot that gives sharp central sight, for reading and faces. Smoking raises the risk of losing it.' },
+        { id: 'disc', name: 'Optic disc', pos: [0.002, 0.045, -0.397],
+          note: 'Where the optic nerve leaves the eye to carry signals to the brain.' }
+      ],
+      cards: [
+        { q: 'Which part of the eye becomes cloudy in a cataract?',
+          a: 'The lens.' },
+        { q: 'Which small spot gives you sharp central sight for reading?',
+          a: 'The macula.' }
+      ]
     }
   };
 
