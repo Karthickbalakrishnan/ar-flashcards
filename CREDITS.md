@@ -15,7 +15,7 @@
 
 **Changes made:** all models were compressed for the web. The brain's material was converted to a format the app can show. The bladder, eye and mouth were cut open so the inside can be seen, some inner structures were left out, and the pancreas, bladder, eye and mouth were given new colours. The mouth geometry was taken from the simplified copy in [ashemag/human-atlas](https://github.com/ashemag/human-atlas). In Effects, the app changes a model's colour, surface and size.
 
-The home-screen pictures in `assets/thumbs/` are renders of these models. The Brain, Mouth, Pancreas, Bladder and Eye cards show renders of their models.
+The pictures in `assets/thumbs/` and `assets/home/` are renders of these models. The Brain, Mouth, Pancreas, Bladder and Eye cards show renders of their models.
 
 **The kidney and stomach models do not allow commercial use.** Replace them before any commercial version.
 
