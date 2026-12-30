@@ -44,6 +44,8 @@ Improve the user experience, the design and the code across the whole app.
 | No address for an organ | `#heart`, `#challenge` and `#schools` can be shared |
 | Without 3D support an organ page was empty | A picture, all the part notes and the recall questions still work |
 
+Removed because nothing used them: `ar-stem-flashcards.jsx` (an old React molecule viewer) and `assets/targets/placeholder.txt`. Both are still in the Git history.
+
 ### Research log
 
 Event names and fields have not changed, and logging is still off until a participant agrees. The interface has changed a lot, so **do not pool logs from before and after this change.** Previous and next also record `hotspot_tap`.

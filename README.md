@@ -98,7 +98,6 @@ assets/fonts/           Barlow, self-hosted (SIL Open Font License)
 tests/                  content checks and a walk through the app, see tests/README.md
 tools/hotspot-picker.html   tap a model to read hotspot coordinates for js/data.js
 tools/check-cards.html      see which picture each card index holds and which organ it opens
-ar-stem-flashcards.jsx  reference React/Three.js molecule viewer (not used by the app)
 research/, *.md         study design, hypotheses, literature review, protocols
 docs/RCTFR-review*.md   code and design reviews
 LICENSE.md, CREDITS.md  copyright and permitted use, third-party credits
